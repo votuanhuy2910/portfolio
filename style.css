@@ -844,3 +844,73 @@ header .share a:hover {
     grid-template-columns: 1fr;
   }
 }
+/* Screen-reader-only text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Typing effect */
+.home .content .info .typing {
+  color: var(--mint);
+  transition: none;
+}
+
+.home .content .info .caret {
+  display: inline-block;
+  width: .3rem;
+  height: 1em;
+  margin-left: .3rem;
+  vertical-align: -.15em;
+  background: var(--mint);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Back to top button */
+.back-to-top {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  width: 5rem;
+  height: 5rem;
+  line-height: 5rem;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 2rem;
+  background: var(--mint);
+  color: var(--white);
+  box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.2);
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(2rem);
+  transition: .3s ease;
+}
+
+.back-to-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  background: var(--black);
+  color: var(--mint);
+  transform: translateY(-.4rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .content .info .caret {
+    animation: none;
+  }
+}

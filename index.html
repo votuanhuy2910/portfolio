@@ -62,7 +62,10 @@
         <div class="content">
             <span class="hi"> Hi there... </span>
             <h3> i am <span> vo tuan huy </span> </h3>
-            <p class="info"> i am a front-end developer </p>
+            <p class="info">
+                <span class="sr-only">i am a front-end developer</span>
+                <span aria-hidden="true">I am a <span class="typing" data-words='["front-end developer", "web developer", "mobile developer"]'>front-end developer</span><span class="caret"></span></span>
+            </p>
             <a href="assets/pdf/VO-TUAN-HUY-TopCV-NEW.pdf" class="btn" download>download CV</a>
             <a href="#about" class="btn">about me</a>
         </div>
@@ -384,6 +387,8 @@
     <div class="credits">
         &copy; <span id="year">2026</span> Vo Tuan Huy. All rights reserved.
     </div>
+
+    <a href="#home" class="back-to-top fas fa-arrow-up" id="back-to-top" title="Back to top" aria-label="Back to top"></a>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

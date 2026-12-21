@@ -179,6 +179,60 @@ if (ageEl) {
 
 document.querySelector("#year").textContent = new Date().getFullYear();
 
+// Back to top button: shows once the home section is scrolled past
+const backToTop = document.querySelector("#back-to-top");
+
+function updateBackToTop() {
+    backToTop.classList.toggle("show", window.scrollY > window.innerHeight * 0.6);
+}
+
+window.addEventListener("scroll", updateBackToTop, { passive: true });
+updateBackToTop();
+
+backToTop.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    history.replaceState(null, "", "#home");
+});
+
+// Typing effect on the home section
+const typing = document.querySelector(".typing");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (typing && !reduceMotion) {
+    const words = JSON.parse(typing.dataset.words);
+    let wordIndex = 0;
+    let charIndex = words[0].length;
+    let deleting = true;
+
+    function typeStep() {
+        let delay;
+
+        if (deleting) {
+            charIndex--;
+            delay = 50;
+            if (charIndex === 0) {
+                deleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+                delay = 400;
+            }
+        } else {
+            charIndex++;
+            delay = 100;
+            if (charIndex === words[wordIndex].length) {
+                deleting = true;
+                delay = 2000;
+            }
+        }
+
+        typing.textContent = words[wordIndex].slice(0, charIndex);
+        setTimeout(typeStep, delay);
+    }
+
+    // Start by showing the first word, then begin cycling
+    setTimeout(typeStep, 2500);
+}
+
 // Let Enter / Space activate elements that act as buttons
 function onKeyActivate(el, handler) {
     el.addEventListener("keydown", (e) => {

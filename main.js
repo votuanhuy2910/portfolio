@@ -1,7 +1,16 @@
 const root = document.documentElement;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// ---------- Full-screen menu ----------
+// ---------- Smooth wheel scrolling (Lenis): each wheel notch glides instead of jumping ----------
+const lenis = !reduceMotion && window.Lenis ? new Lenis({
+    autoRaf: true,
+    duration: 2,
+    anchors: true,
+    // Let the menu and a long message scroll on their own
+    prevent: node => node.id === "menu" || (node.tagName === "TEXTAREA" && node.scrollHeight > node.clientHeight),
+}) : null;
+
+// ---------- Drop-down menu ----------
 const menuToggle = document.querySelector("#menu-toggle");
 const menu = document.querySelector("#menu");
 const navLinks = menu.querySelectorAll(".navbar a");
@@ -10,14 +19,17 @@ const main = document.querySelector("main");
 function setMenu(open) {
     document.body.classList.toggle("menu-open", open);
     menu.inert = !open;
+    if (open) lenis?.stop();
+    else lenis?.start();
     main.inert = open;
     menuToggle.setAttribute("aria-expanded", open);
-    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuToggle.querySelector(".menu-label").textContent = open ? "Close" : "Menu";
 }
 
 menuToggle.addEventListener("click", () => setMenu(menu.inert));
 navLinks.forEach(link => link.addEventListener("click", () => setMenu(false)));
 document.querySelector(".logo").addEventListener("click", () => setMenu(false));
+document.querySelector("#menu-shade").addEventListener("click", () => setMenu(false));
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !menu.inert) {
         setMenu(false);
@@ -32,11 +44,11 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 function applyTheme(theme) {
     root.dataset.theme = theme;
     const next = theme === "dark" ? "light" : "dark";
-    themeToggle.classList.toggle("fa-sun", theme === "dark");
-    themeToggle.classList.toggle("fa-moon", theme === "light");
+    themeToggle.classList.toggle("fa-moon", theme === "dark");
+    themeToggle.classList.toggle("fa-sun", theme === "light");
     themeToggle.title = `Switch to ${next} theme`;
     themeToggle.setAttribute("aria-label", themeToggle.title);
-    themeColor.content = theme === "dark" ? "#0b1014" : "#fcf2e8";
+    themeColor.content = theme === "dark" ? "#020817" : "#f1f5f9";
 }
 
 applyTheme(root.dataset.theme);
@@ -56,9 +68,12 @@ const revealObserver = new IntersectionObserver(entries => {
 }, { rootMargin: "0px 0px -8% 0px" });
 document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
-// ---------- Scroll state: top bar, active link, timeline fill ----------
+// ---------- Scroll state: top bar, active link ----------
 const topbar = document.querySelector(".topbar");
-const timeline = document.querySelector("#timeline");
+const pinned = [...document.querySelectorAll(".heading")]
+    .filter(el => getComputedStyle(el).position === "sticky" && el.nextElementSibling)
+    .map(el => ({ el, next: el.nextElementSibling }))
+    .filter(item => !item.next.classList.contains("sr-only"));
 const linked = [...navLinks].map(link => ({ link, section: document.querySelector(link.hash) }));
 
 function onScroll() {
@@ -71,16 +86,19 @@ function onScroll() {
     if (window.scrollY + window.innerHeight >= root.scrollHeight - 4) current = linked[linked.length - 1];
     navLinks.forEach(link => link.classList.toggle("active", link === current.link));
 
-    const box = timeline.getBoundingClientRect();
-    const progress = (window.innerHeight * 0.65 - box.top) / box.height;
-    timeline.style.setProperty("--fill-line", Math.min(1, Math.max(0, progress)));
+    // Fade a pinned title while its cards slide over it, so it never shows in the gaps
+    pinned.forEach(({ el, next }) => {
+        const box = el.getBoundingClientRect();
+        const left = (next.getBoundingClientRect().top - box.top) / box.height;
+        el.style.opacity = Math.min(1, Math.max(0, left));
+    });
 }
 
 window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", onScroll);
 onScroll();
 
-// ---------- Copy buttons (project links, email, phone) ----------
+// ---------- Copy buttons (project links) ----------
 const toast = document.querySelector("#toast");
 let toastTimer;
 
@@ -118,6 +136,16 @@ document.querySelectorAll("[data-copy]").forEach(btn => {
             showToast("Could not copy, please copy it manually");
         }
     });
+});
+
+// ---------- Contact form: the site has no server, so hand the message to the visitor's email app ----------
+document.querySelector("#contact-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(e.target);
+    const subject = `Portfolio message from ${data.get("name")}`;
+    const body = `${data.get("message")}\n\n${data.get("name")}\n${data.get("email")}`.replace(/\r?\n/g, "\r\n");
+    window.location.href = `mailto:votuanhuy2910@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    showToast("Opening your email app...");
 });
 
 // ---------- Age from birthday, and the current year in the footer ----------
@@ -197,7 +225,7 @@ function drawParticles() {
     const scrolled = window.scrollY - lastScroll;
     lastScroll = window.scrollY;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = root.dataset.theme === "dark" ? "#c4e6dc" : "#8a7a68";
+    ctx.fillStyle = root.dataset.theme === "dark" ? "#ffffff" : "#64748b";
     dots.forEach(d => {
         if (!reduceMotion) {
             d.x = (d.x + d.vx + w) % w;
@@ -222,3 +250,26 @@ window.addEventListener("resize", onParticleResize);
 onParticleResize();
 if (reduceMotion) themeToggle.addEventListener("click", drawParticles);
 else requestAnimationFrame(drawParticles);
+
+// ---------- Draw heavy effects once while the page loads ----------
+// The GPU prepares each effect the first time it is drawn, which would freeze a frame
+// mid-scroll. Painting nearly transparent copies up front moves that cost to loading.
+window.addEventListener("load", () => {
+    const stage = document.createElement("div");
+    stage.className = "warm-up";
+    stage.inert = true;
+    stage.ariaHidden = "true";
+    document.querySelectorAll(".about-panel, .job, .project").forEach(el => {
+        const copy = el.cloneNode(true);
+        copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+        copy.classList.remove("in");
+        stage.append(copy);
+    });
+    document.body.append(stage);
+    topbar.classList.add("scrolled");
+    setTimeout(() => stage.querySelectorAll(".reveal").forEach(el => el.classList.add("in")), 100);
+    setTimeout(() => {
+        stage.remove();
+        onScroll();
+    }, 1200);
+});

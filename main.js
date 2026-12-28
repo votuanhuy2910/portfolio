@@ -1,116 +1,86 @@
-const menu = document.querySelector("#menu-bars");
-const header = document.querySelector("header");
-const navLinks = document.querySelectorAll("header .navbar a");
-const sections = document.querySelectorAll("section[id]");
+const root = document.documentElement;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function toggleMenu() {
-    menu.classList.toggle("fa-times");
-    header.classList.toggle("active");
+// ---------- Full-screen menu ----------
+const menuToggle = document.querySelector("#menu-toggle");
+const menu = document.querySelector("#menu");
+const navLinks = menu.querySelectorAll(".navbar a");
+const main = document.querySelector("main");
+
+function setMenu(open) {
+    document.body.classList.toggle("menu-open", open);
+    menu.inert = !open;
+    main.inert = open;
+    menuToggle.setAttribute("aria-expanded", open);
+    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 }
 
-menu.addEventListener("click", toggleMenu);
-onKeyActivate(menu, toggleMenu);
-
-// Close the mobile menu after choosing a link
-navLinks.forEach(link => link.addEventListener("click", () => {
-    menu.classList.remove("fa-times");
-    header.classList.remove("active");
-}));
-
-// Highlight the menu item of the section in view
-window.addEventListener("scroll", () => {
-    menu.classList.remove("fa-times");
-    header.classList.remove("active");
-
-    const top = window.scrollY;
-    sections.forEach(sec => {
-        const offset = sec.offsetTop - 150;
-        const height = sec.offsetHeight;
-
-        if (top >= offset && top < offset + height) {
-            const current = document.querySelector(`header .navbar a[href="#${sec.id}"]`);
-            if (!current) return;
-            navLinks.forEach(link => link.classList.remove("active"));
-            current.classList.add("active");
-        }
-    });
+menuToggle.addEventListener("click", () => setMenu(menu.inert));
+navLinks.forEach(link => link.addEventListener("click", () => setMenu(false)));
+document.querySelector(".logo").addEventListener("click", () => setMenu(false));
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !menu.inert) {
+        setMenu(false);
+        menuToggle.focus();
+    }
 });
 
-// Custom cursor: only on devices with a real mouse
-const cursor1 = document.querySelector(".cursor-1");
-const cursor2 = document.querySelector(".cursor-2");
-const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+// ---------- Light / dark theme, remembered between visits ----------
+const themeToggle = document.querySelector("#theme-toggle");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 
-if (hasMouse) {
-    window.addEventListener("mousemove", (e) => {
-        document.body.classList.add("cursor-ready");
-        cursor1.style.top = e.clientY + "px";
-        cursor1.style.left = e.clientX + "px";
-        cursor2.style.top = e.clientY + "px";
-        cursor2.style.left = e.clientX + "px";
-    });
-
-    document.addEventListener("mouseleave", () => document.body.classList.remove("cursor-ready"));
-
-    const hoverTargets = "a, button, [role='button']";
-    document.addEventListener("mouseover", (e) => {
-        if (e.target.closest(hoverTargets)) {
-            cursor1.classList.add("active");
-            cursor2.classList.add("active");
-        }
-    });
-    document.addEventListener("mouseout", (e) => {
-        if (e.target.closest(hoverTargets)) {
-            cursor1.classList.remove("active");
-            cursor2.classList.remove("active");
-        }
-    });
+function applyTheme(theme) {
+    root.dataset.theme = theme;
+    const next = theme === "dark" ? "light" : "dark";
+    themeToggle.classList.toggle("fa-sun", theme === "dark");
+    themeToggle.classList.toggle("fa-moon", theme === "light");
+    themeToggle.title = `Switch to ${next} theme`;
+    themeToggle.setAttribute("aria-label", themeToggle.title);
+    themeColor.content = theme === "dark" ? "#0b1014" : "#fcf2e8";
 }
 
-// Show / hide project descriptions
-document.querySelectorAll(".portfolio .toggle-desc").forEach(btn => {
-    btn.addEventListener("click", () => {
-        const description = btn.closest(".box").querySelector(".description");
-        const shown = description.classList.toggle("active");
-        btn.classList.toggle("fa-eye", shown);
-        btn.classList.toggle("fa-eye-slash", !shown);
-        btn.setAttribute("aria-pressed", shown);
-        btn.title = shown ? "Hide description" : "Show description";
-        btn.setAttribute("aria-label", btn.title);
-    });
+applyTheme(root.dataset.theme);
+themeToggle.addEventListener("click", () => {
+    const theme = root.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(theme);
+    try { localStorage.setItem("portfolio-theme", theme); } catch (e) { /* storage blocked */ }
 });
 
-// Background color picker, remembered between visits
-const themeToggler = document.querySelector("#theme-toggler");
-const toggle = document.querySelector(".theme");
-const bg = document.querySelector(".bg");
-const BG_KEY = "portfolio-bg";
+// ---------- Reveal on scroll ----------
+const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        revealObserver.unobserve(entry.target);
+    });
+}, { rootMargin: "0px 0px -8% 0px" });
+document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
-function toggleThemePicker() {
-    toggle.classList.toggle("active");
-    bg.classList.toggle("active");
+// ---------- Scroll state: top bar, active link, timeline fill ----------
+const topbar = document.querySelector(".topbar");
+const timeline = document.querySelector("#timeline");
+const linked = [...navLinks].map(link => ({ link, section: document.querySelector(link.hash) }));
+
+function onScroll() {
+    topbar.classList.toggle("scrolled", window.scrollY > 40);
+
+    let current = linked[0];
+    linked.forEach(item => {
+        if (item.section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = item;
+    });
+    if (window.scrollY + window.innerHeight >= root.scrollHeight - 4) current = linked[linked.length - 1];
+    navLinks.forEach(link => link.classList.toggle("active", link === current.link));
+
+    const box = timeline.getBoundingClientRect();
+    const progress = (window.innerHeight * 0.65 - box.top) / box.height;
+    timeline.style.setProperty("--fill-line", Math.min(1, Math.max(0, progress)));
 }
 
-themeToggler.addEventListener("click", toggleThemePicker);
-onKeyActivate(themeToggler, toggleThemePicker);
+window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", onScroll);
+onScroll();
 
-function setBackground(value) {
-    document.body.style.background = value;
-    try { localStorage.setItem(BG_KEY, value); } catch (e) { /* storage blocked */ }
-}
-
-document.querySelectorAll(".bg span").forEach(color => {
-    const pick = () => setBackground(color.style.background);
-    color.addEventListener("click", pick);
-    onKeyActivate(color, pick);
-});
-
-try {
-    const savedBg = localStorage.getItem(BG_KEY);
-    if (savedBg) document.body.style.background = savedBg;
-} catch (e) { /* storage blocked */ }
-
-// Copy buttons (project links, email, phone)
+// ---------- Copy buttons (project links, email, phone) ----------
 const toast = document.querySelector("#toast");
 let toastTimer;
 
@@ -134,8 +104,9 @@ async function copyText(text) {
     area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    const copied = document.execCommand("copy");
     area.remove();
+    if (!copied) throw new Error("copy failed");
 }
 
 document.querySelectorAll("[data-copy]").forEach(btn => {
@@ -149,57 +120,21 @@ document.querySelectorAll("[data-copy]").forEach(btn => {
     });
 });
 
-// Skill bars fill up when they scroll into view
-const bars = document.querySelectorAll(".skills .bar span[data-percent]");
-if ("IntersectionObserver" in window) {
-    const barObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.width = entry.target.dataset.percent + "%";
-                barObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.5 });
-    bars.forEach(bar => barObserver.observe(bar));
-} else {
-    bars.forEach(bar => bar.style.width = bar.dataset.percent + "%");
-}
-
-// Age from birthday, and the current year in the footer
+// ---------- Age from birthday, and the current year in the footer ----------
 const ageEl = document.querySelector("#age");
-if (ageEl) {
-    const birth = new Date(ageEl.dataset.birthday);
-    const now = new Date();
-    let age = now.getFullYear() - birth.getFullYear();
-    const hadBirthday = now.getMonth() > birth.getMonth() ||
-        (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
-    if (!hadBirthday) age--;
-    ageEl.textContent = age;
-}
+const birth = new Date(ageEl.dataset.birthday);
+const now = new Date();
+let age = now.getFullYear() - birth.getFullYear();
+const hadBirthday = now.getMonth() > birth.getMonth() ||
+    (now.getMonth() === birth.getMonth() && now.getDate() >= birth.getDate());
+if (!hadBirthday) age--;
+ageEl.textContent = age;
+document.querySelector("#year").textContent = now.getFullYear();
 
-document.querySelector("#year").textContent = new Date().getFullYear();
-
-// Back to top button: shows once the home section is scrolled past
-const backToTop = document.querySelector("#back-to-top");
-
-function updateBackToTop() {
-    backToTop.classList.toggle("show", window.scrollY > window.innerHeight * 0.6);
-}
-
-window.addEventListener("scroll", updateBackToTop, { passive: true });
-updateBackToTop();
-
-backToTop.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    history.replaceState(null, "", "#home");
-});
-
-// Typing effect on the home section
+// ---------- Typing effect on the home section ----------
 const typing = document.querySelector(".typing");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-if (typing && !reduceMotion) {
+if (!reduceMotion) {
     const words = JSON.parse(typing.dataset.words);
     let wordIndex = 0;
     let charIndex = words[0].length;
@@ -207,7 +142,6 @@ if (typing && !reduceMotion) {
 
     function typeStep() {
         let delay;
-
         if (deleting) {
             charIndex--;
             delay = 50;
@@ -224,7 +158,6 @@ if (typing && !reduceMotion) {
                 delay = 2000;
             }
         }
-
         typing.textContent = words[wordIndex].slice(0, charIndex);
         setTimeout(typeStep, delay);
     }
@@ -233,12 +166,59 @@ if (typing && !reduceMotion) {
     setTimeout(typeStep, 2500);
 }
 
-// Let Enter / Space activate elements that act as buttons
-function onKeyActivate(el, handler) {
-    el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handler();
-        }
+// ---------- Drifting particles behind the page ----------
+const particles = document.querySelector("#particles");
+const ctx = particles.getContext("2d");
+let dots = [];
+let lastScroll = window.scrollY;
+
+function sizeParticles() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    particles.width = window.innerWidth * dpr;
+    particles.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(110, Math.round(window.innerWidth * window.innerHeight / 13000));
+    dots = Array.from({ length: count }, () => {
+        const depth = 0.3 + Math.random() * 0.7;
+        return {
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            depth,
+            vx: (Math.random() - 0.5) * 0.12,
+            vy: -0.05 - Math.random() * 0.12,
+        };
     });
+    if (reduceMotion) drawParticles();
 }
+
+function drawParticles() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const scrolled = window.scrollY - lastScroll;
+    lastScroll = window.scrollY;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = root.dataset.theme === "dark" ? "#c4e6dc" : "#8a7a68";
+    dots.forEach(d => {
+        if (!reduceMotion) {
+            d.x = (d.x + d.vx + w) % w;
+            d.y = (((d.y + d.vy - scrolled * d.depth * 0.15) % h) + h) % h;
+        }
+        ctx.globalAlpha = d.depth * 0.5;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.depth * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    if (!reduceMotion) requestAnimationFrame(drawParticles);
+}
+
+let particleWidth = 0;
+function onParticleResize() {
+    // Phones fire resize when the address bar hides; only react to width changes there
+    if (window.innerWidth === particleWidth && window.innerHeight * 0.8 < particles.clientHeight) return;
+    particleWidth = window.innerWidth;
+    sizeParticles();
+}
+window.addEventListener("resize", onParticleResize);
+onParticleResize();
+if (reduceMotion) themeToggle.addEventListener("click", drawParticles);
+else requestAnimationFrame(drawParticles);

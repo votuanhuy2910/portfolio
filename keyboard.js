@@ -6,39 +6,70 @@ import { GLTFLoader } from "./assets/vendor/three/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "./assets/vendor/three/environments/RoomEnvironment.js";
 import { ICONS } from "./assets/keyboard/icons.js";
 
-const MINT = "#84dcc6", CORAL = "#ff8d68", CREAM = "#f6eadc", SLATE = "#3b4855";
+const DARK = "#23262c", WHITE = "#e9ecf2";
 const NAME = "Vo Tuan Huy";
 
-// Every line below comes from the text of the page itself.
+// Every line below comes from the page text or the CV.
 // `code` is the physical key that presses this keycap.
 const KEYS = [
-    { id: "html", label: "HTML", text: "95%", color: CORAL, code: "Digit1" },
-    { id: "css", label: "CSS", text: "80%", color: MINT, code: "Digit2" },
-    { id: "js", label: "JavaScript", text: "60%", color: CREAM, code: "Digit3" },
-    { id: "uiux", label: "UI/UX Design", text: "75%", color: SLATE, code: "Digit4", glyph: "UI/UX" },
-    { id: "react", label: "React", text: "Front-end developer internship", color: SLATE, code: "KeyQ" },
-    { id: "flutter", label: "Flutter", text: "(2020 - 2021)", color: CREAM, code: "KeyW" },
-    { id: "php", label: "PHP", text: "(2021 - 2022)", color: SLATE, code: "KeyE" },
-    { id: "cpp", label: "C++", text: "(2018 - 2019)", color: CORAL, code: "KeyR" },
-    { id: "csharp", label: "C#", text: "(2018 - 2019)", color: SLATE, code: "KeyA" },
-    { id: "v", label: NAME, text: "Front-end developer", color: MINT, code: "KeyS", glyph: "V" },
-    { id: "t", label: NAME, text: "Front-end developer", color: MINT, code: "KeyD", glyph: "T" },
-    { id: "h", label: NAME, text: "Front-end developer", color: MINT, code: "KeyF", glyph: "H" },
+    { id: "html", label: "HTML", text: "95%", color: "#e8501f", code: "Digit1" },
+    { id: "css", label: "CSS", text: "80%", color: "#0a78c8", code: "Digit2" },
+    { id: "js", label: "JavaScript", text: "60%", color: "#e59a00", code: "Digit3" },
+    { id: "uiux", label: "UI/UX Design", text: "75%", color: "#d9528f", code: "Digit4", glyph: "UI/UX" },
+    { id: "react", label: "React", text: "Front-end internship", color: "#06a3bd", code: "KeyQ" },
+    { id: "laravel", label: "Laravel", text: "E-commerce website", color: "#e5301f", code: "KeyW" },
+    { id: "github", label: "GitHub", text: "votuanhuy2910", color: DARK, code: "KeyE" },
+    { id: "flutter", label: "Flutter", text: "Mobile internship", color: "#0a8fe0", code: "KeyR" },
+    { id: "php", label: "PHP", text: "2021 - 2022", color: "#6a5fc4", code: "KeyA" },
+    { id: "mysql", label: "MySQL", text: "E-commerce website", color: "#0b6b86", code: "KeyS" },
+    { id: "csharp", label: "C#", text: "2018 - 2019", color: "#16903c", code: "KeyD" },
+    { id: "cpp", label: "C++", text: "2018 - 2019", color: "#e07a10", code: "KeyF" },
+    { id: "v", label: NAME, text: "Front-end developer", color: WHITE, code: "KeyZ", glyph: "V" },
+    { id: "t", label: NAME, text: "Front-end developer", color: WHITE, code: "KeyX", glyph: "T" },
+    { id: "h", label: NAME, text: "Front-end developer", color: WHITE, code: "KeyC", glyph: "H" },
+    { id: "vscode", label: "VS Code", text: "Code editor", color: "#0a78c8", code: "KeyV" },
 ];
-const COLS = 4, ROWS = 3;
+const COLS = 4, ROWS = 4;
+const TITLE = "Explore my skills", HINT = "Hover, tap, or press a key";
 // Proportions of keycaps.glb, in key widths
 const PITCH = 1.04468, KEY_Y = 1.21117, LOGO_Y = 0.13985, TRAVEL = 0.42;
 const BOARD_W = (COLS - 1) * PITCH + 1.96, BOARD_D = (ROWS - 1) * PITCH + 1.96;
 
+// Where the board sits while each section is on screen.
+// x, y: board centre as a share of the viewport; size: board width, as a share of the
+// smaller of viewport width and 1.6 x viewport height; angles in radians.
 const POSES = {
-    hero: { yaw: -0.42, tilt: 0.1 },
-    skills: { yaw: -0.16, tilt: 0.34 },
+    home: { x: 0.7, y: 0.51, size: 0.29, yaw: -0.3, tilt: 0.3, roll: -0.12, spin: 1 },
+    about: { x: 0.79, y: 0.54, size: 0.24, yaw: -Math.PI * 1.8, tilt: 0.25, roll: 0 },
+    skills: { x: 0.52, y: 0.585, size: 0.35, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0, text: 1 },
+    exp: { x: 0.52, y: 0.58, size: 0.36, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0 },
+    edu: { x: 0.5, y: 0.58, size: 0.36, yaw: -Math.PI * 2.15, tilt: 0.1, roll: 0 },
+    portfolio: { x: 0.5, y: 0.5, size: 0.33, yaw: -Math.PI * 2.2, tilt: 0.1, roll: 0 },
+    contact: { x: 0.79, y: 0.66, size: 0.22, yaw: -Math.PI * 2.12, tilt: 0.05, roll: 0, float: 1 },
 };
+const SMALL_POSES = {
+    home: { x: 0.5, y: 0.77, size: 0.46 },
+    about: { x: 0.5, y: 0.6, size: 0.5 },
+    skills: { x: 0.54, y: 0.52, size: 0.52 },
+    exp: { x: 0.54, y: 0.52, size: 0.52 },
+    edu: { x: 0.5, y: 0.52, size: 0.52 },
+    portfolio: { x: 0.5, y: 0.42, size: 0.54 },
+    contact: { x: 0.5, y: 0.6, size: 0.5 },
+};
+
+// Timings below follow the original 3d-portfolio motion
+const backInOut = p => {
+    const s = 1.70158 * 1.525;
+    p *= 2;
+    return p < 1 ? p * p * ((s + 1) * p - s) / 2 : ((p - 2) * (p - 2) * ((s + 1) * (p - 2) + s) + 2) / 2;
+};
+const easeOut = p => 1 - (1 - p) * (1 - p);
+const elasticOut = (p, period) => p <= 0 ? 0 : p >= 1 ? 1 : 1 + 2 ** (-10 * p) * Math.sin((p - period / 4) * 2 * Math.PI / period);
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canvas = document.querySelector("#keyboard");
 const readout = document.querySelector("#readout");
-const slots = [...document.querySelectorAll(".kb-slot")];
+const sections = Object.keys(POSES).map(id => document.getElementById(id));
 
 start().catch(err => {
     console.warn("3D keyboard unavailable:", err);
@@ -55,7 +86,7 @@ function legend(key) {
     const c = document.createElement("canvas");
     c.width = c.height = size;
     const g = c.getContext("2d");
-    g.fillStyle = key.color === SLATE ? "#ffffff" : "#1d262d";
+    g.fillStyle = key.color === WHITE ? "#16181d" : "#ffffff";
     if (key.glyph) {
         g.font = `700 ${key.glyph.length > 1 ? 74 : 190}px Unbounded, sans-serif`;
         g.textAlign = "center";
@@ -82,7 +113,7 @@ function roundedRect(path, w, d, r) {
 }
 
 function buildCase() {
-    const material = new THREE.MeshStandardMaterial({ color: "#1f2830", roughness: 0.55 });
+    const material = new THREE.MeshStandardMaterial({ color: "#1c1d20", roughness: 0.6 });
     const group = new THREE.Group();
     const bevel = 0.07;
     const shape = roundedRect(new THREE.Shape(), BOARD_W - bevel * 2, BOARD_D - bevel * 2, 0.3);
@@ -94,7 +125,7 @@ function buildCase() {
     rim.rotation.x = -Math.PI / 2;
     rim.position.y = bevel;
     const plate = new THREE.Mesh(new THREE.BoxGeometry(opening[0], 0.3, opening[1]),
-        new THREE.MeshStandardMaterial({ color: "#11171b", roughness: 0.85 }));
+        new THREE.MeshStandardMaterial({ color: "#0e0f11", roughness: 0.85 }));
     plate.position.y = 0.2;
     [rim, plate].forEach(m => { m.castShadow = m.receiveShadow = true; group.add(m); });
     return group;
@@ -109,7 +140,10 @@ async function start() {
         new GLTFLoader().loadAsync("assets/keyboard/keycaps.glb"),
         // Legends are drawn with the display font; carry on without it if it is slow
         Promise.race([
-            document.fonts.load("700 100px Unbounded", "VTHUIX/").catch(() => {}),
+            Promise.all([
+                document.fonts.load("700 100px Unbounded", "VTHUIX/"),
+                document.fonts.load("500 100px 'Space Grotesk'", "abc"),
+            ]).catch(() => {}),
             new Promise(done => setTimeout(done, 2500)),
         ]),
     ]);
@@ -133,10 +167,10 @@ async function start() {
     const sun = new THREE.DirectionalLight("#fff4e8", 2.4);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 40 });
+    Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 });
     sun.shadow.normalBias = 0.03;
     sun.shadow.radius = 4;
-    const rimLight = new THREE.DirectionalLight(MINT, 1.1);
+    const rimLight = new THREE.DirectionalLight("#c9d8ff", 1);
     scene.add(sun, sun.target, rimLight, rimLight.target);
 
     const board = new THREE.Group();
@@ -144,8 +178,41 @@ async function start() {
     layout.position.y = -0.65;
     layout.add(buildCase());
     board.add(layout);
-    board.visible = false;
     scene.add(board);
+
+    // Raised lettering that lies along the back edge of the board
+    const textCanvas = document.createElement("canvas");
+    textCanvas.width = 2048;
+    textCanvas.height = 512;
+    const textTexture = new THREE.CanvasTexture(textCanvas);
+    textTexture.colorSpace = THREE.SRGBColorSpace;
+    textTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const textGeometry = new THREE.PlaneGeometry(6, 1.5).rotateX(-Math.PI / 2);
+    const LAYERS = 9;
+    const textLayers = Array.from({ length: LAYERS }, (_, i) => {
+        const top = i === LAYERS - 1;
+        const layer = new THREE.Mesh(textGeometry, new THREE.MeshBasicMaterial({
+            map: textTexture, transparent: true, depthWrite: false, toneMapped: false,
+            color: top ? "#ffffff" : "#8b8f98",
+        }));
+        layer.position.set(0, 0.75 + i * 0.012, -BOARD_D / 2 - 0.95);
+        layer.renderOrder = 10 + i;
+        layout.add(layer);
+        return layer;
+    });
+    function drawText(title, sub) {
+        const g = textCanvas.getContext("2d");
+        const light = document.documentElement.dataset.theme === "light";
+        g.clearRect(0, 0, 2048, 512);
+        g.textAlign = "center";
+        g.fillStyle = light ? "#20242c" : "#f4f6fa";
+        g.font = "700 180px Unbounded, sans-serif";
+        g.fillText(title, 1024, 235, 2000);
+        g.fillStyle = light ? "#4a5568" : "#c3cad6";
+        g.font = "500 125px 'Space Grotesk', sans-serif";
+        g.fillText(sub, 1024, 420, 2000);
+        textTexture.needsUpdate = true;
+    }
 
     const legendGeometry = new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2);
     const caps = KEYS.map((key, i) => {
@@ -162,7 +229,7 @@ async function start() {
         layout.add(cap);
         cap.userData.index = i;
         // y/v: spring state; drop: height left to fall during the intro
-        return { key, cap, y: 0, v: 0, down: false, drop: reduceMotion ? 0 : 5 + i * 0.9 };
+        return { key, cap, y: 0, v: 0, phase: i * 2.4, delay: (i * 7 % 16) * 0.25, height: 0.8 + Math.random() * 0.9, time: 2 + Math.random() * 2, down: false, drop: reduceMotion ? 0 : 5 + i * 0.9 };
     });
 
     // ---------- Input ----------
@@ -170,24 +237,23 @@ async function start() {
     const pointer = new THREE.Vector2();
     const look = { x: 0, y: 0 };
     const meshes = caps.map(c => c.cap);
-    const bars = Object.fromEntries([...document.querySelectorAll(".progress[data-key]")].map(el => [el.dataset.key, el]));
     let shown = null;
     let hovered = null;
 
     function show(item) {
         if (shown === item) return;
-        if (shown) bars[shown.key.id]?.classList.remove("lit");
         shown = item;
-        readout.children[0].textContent = item ? item.key.label : "";
-        readout.children[1].textContent = item ? item.key.text : "Hover, tap, or press a key";
-        if (item) bars[item.key.id]?.classList.add("lit");
+        drawText(item ? item.key.label : TITLE, item ? item.key.text : HINT);
+        readout.textContent = item ? `${item.key.label}: ${item.key.text}` : "";
     }
-    readout.children[1].textContent = "Hover, tap, or press a key";
+    drawText(TITLE, HINT);
+    new MutationObserver(() => drawText(shown ? shown.key.label : TITLE, shown ? shown.key.text : HINT))
+        .observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
     function hit(e) {
         // The canvas sits behind the page, so ignore anything over real content
-        if (!board.visible || !(e.target instanceof Element) || document.body.classList.contains("menu-open")) return null;
-        if (e.target.closest("a, button, p, h1, h2, h3, .topbar, .progress")) return null;
+        if (!(e.target instanceof Element) || document.body.classList.contains("menu-open")) return null;
+        if (e.target.closest("a, button, p, h1, h2, h3, .topbar, .panel, .project, .credits")) return null;
         pointer.set(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2);
         ray.setFromCamera(pointer, camera);
         const found = ray.intersectObjects(meshes, false)[0];
@@ -238,7 +304,8 @@ async function start() {
     window.addEventListener("pointercancel", releasePointer);
 
     window.addEventListener("keydown", (e) => {
-        if (!board.visible || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains("menu-open")) return;
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains("menu-open")) return;
+        if (e.target.closest?.("input, textarea")) return;
         const item = caps.find(c => c.key.code === e.code);
         if (!item) return;
         item.byKeyboard = true;
@@ -249,13 +316,6 @@ async function start() {
         if (item) { release(item); item.byKeyboard = false; }
     });
     window.addEventListener("blur", () => caps.forEach(c => { release(c); c.byKeyboard = false; }));
-
-    // Hovering a skill bar presses its keycap, and the other way round
-    Object.entries(bars).forEach(([id, el]) => {
-        const item = caps.find(c => c.key.id === id);
-        el.addEventListener("pointerenter", () => { item.nudge = true; show(item); });
-        el.addEventListener("pointerleave", () => { item.nudge = false; });
-    });
 
     // ---------- Render loop ----------
     let width = 0, height = 0;
@@ -271,79 +331,93 @@ async function start() {
     resize();
 
     const lookNow = { x: 0, y: 0 };
-    const turn = new THREE.Quaternion(), spin = new THREE.Quaternion();
-    const yAxis = new THREE.Vector3(0, 1, 0);
+    const spin = new THREE.Quaternion(), lean = new THREE.Quaternion();
+    const yAxis = new THREE.Vector3(0, 1, 0), zAxis = new THREE.Vector3(0, 0, 1);
     let last = performance.now();
     let elapsed = 0;
+    // The first frame draws everything once, so nothing is left to load mid-scroll
+    let warmedUp = false;
+    let heroTime = 0, contactTime = 0;
 
-    // The board follows whichever empty .kb-slot is on screen
-    function visibleSlot() {
-        return slots
-            .map(el => ({ el, box: el.getBoundingClientRect() }))
-            .find(({ box }) => box.height && box.bottom > -120 && box.top < height + 120);
+    function targetPose() {
+        let current = sections[0];
+        sections.forEach(el => { if (el.getBoundingClientRect().top <= height * 0.5) current = el; });
+        const pose = { text: 0, float: 0, spin: 0, ...POSES[current.id] };
+        return width <= 860 ? Object.assign(pose, SMALL_POSES[current.id]) : pose;
     }
+    const pose = targetPose();
 
     function frame(now) {
-        const dt = Math.min(0.033, (now - last) / 1000);
+        const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        const slot = visibleSlot();
-        if (!slot) {
-            if (board.visible) {
-                board.visible = false;
-                document.body.classList.remove("key-hover");
-                renderer.clear();
-            }
-            return;
-        }
-        board.visible = true;
         elapsed += dt;
-
-        const { box } = slot;
-        const pose = POSES[slot.el.dataset.pose];
-        const unitsPerPx = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
-        const cx = box.left + box.width / 2 - width / 2;
-        const cy = height / 2 - (box.top + box.height / 2);
         const idle = reduceMotion ? 0 : 1;
+
+        const goal = targetPose();
+        const glide = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.6);
+        Object.keys(pose).forEach(k => { pose[k] += (goal[k] - pose[k]) * glide; });
+
+        // Home: one full turn in 10s, then back again. Contact: a quarter turn each way in 5s.
+        heroTime = pose.spin > 0.02 ? heroTime + dt : 0;
+        contactTime = pose.float > 0.02 ? contactTime + dt : 0;
+        const heroTurn = heroTime / 10 % 2;
+        const contactTurn = contactTime / 5 % 2;
+        const turning = idle * (
+            pose.spin * Math.PI * 2 * backInOut(heroTurn < 1 ? heroTurn : 2 - heroTurn)
+            - pose.float * Math.PI / 2 * (contactTurn < 1 ? easeOut(contactTurn) : 1 - easeOut(contactTurn - 1)));
+
+        const unitsPerPx = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
         board.position.set(0, 0, 0)
-            .addScaledVector(right, cx * unitsPerPx)
-            .addScaledVector(up, cy * unitsPerPx + Math.sin(elapsed * 1.1) * 0.06 * idle);
-        board.scale.setScalar(Math.min(box.width / 6.4, box.height / 5.2) * unitsPerPx);
+            .addScaledVector(right, (pose.x - 0.5) * width * unitsPerPx)
+            .addScaledVector(up, (0.5 - pose.y) * height * unitsPerPx + Math.sin(elapsed * 1.1) * 0.06 * idle);
+        board.scale.setScalar(pose.size * Math.min(width, height * 1.6) * unitsPerPx / BOARD_W);
 
         const ease = 1 - Math.exp(-dt * 6);
         lookNow.x += (look.x * idle - lookNow.x) * ease;
         lookNow.y += (look.y * idle - lookNow.y) * ease;
-        // Swings round a little as it scrolls through the viewport
-        const travel = THREE.MathUtils.clamp(cy / height, -1, 1) * idle;
-        turn.setFromAxisAngle(right, pose.tilt + lookNow.y * 0.1);
-        spin.setFromAxisAngle(yAxis, pose.yaw + lookNow.x * 0.18 + travel * 0.9);
-        board.quaternion.copy(turn).multiply(spin);
+        board.quaternion.setFromAxisAngle(right, pose.tilt + lookNow.y * 0.06);
+        lean.setFromAxisAngle(zAxis, pose.roll);
+        spin.setFromAxisAngle(yAxis, pose.yaw + turning + lookNow.x * 0.1);
+        board.quaternion.multiply(lean).multiply(spin);
 
         sun.target.position.copy(board.position);
         sun.position.copy(board.position).add(new THREE.Vector3(-6, 13, 3));
         rimLight.target.position.copy(board.position);
         rimLight.position.copy(board.position).add(new THREE.Vector3(7, 4, -7));
 
+        textLayers.forEach(layer => {
+            layer.visible = !warmedUp || pose.text > 0.02;
+            layer.material.opacity = Math.max(0, pose.text * 1.4 - 0.4);
+        });
+
         caps.forEach((c, i) => {
             if (c.drop > 0) c.drop = Math.max(0, c.drop - dt * 11);
             const wave = Math.max(0, Math.sin(elapsed * 1.4 - (i % COLS) * 0.5 - Math.floor(i / COLS) * 0.7) - 0.75) * -0.35 * idle;
-            const target = c.down ? -TRAVEL : c === hovered || c.nudge ? -0.2 : wave;
-            const steps = 4;
+            const target = c.down ? -TRAVEL : c === hovered ? -0.2 : wave;
+            const steps = 6;
             for (let s = 0; s < steps; s++) {
                 c.v += ((target - c.y) * 620 - c.v * 30) * dt / steps;
                 c.y += c.v * dt / steps;
             }
             if (reduceMotion) c.y = target;
+            // In the contact section the keycaps spring out one after another, sink back and repeat
+            const hop = Math.max(0, contactTime - c.delay) / c.time % 2;
+            const lift = pose.float * c.height * (reduceMotion ? 1 : hop < 1 ? elasticOut(hop, 0.3) : 2 - hop);
             const p = Math.min(1, c.drop / 5);
-            c.cap.position.y = KEY_Y + c.y + p * p * 5;
+            c.cap.position.y = KEY_Y + c.y + p * p * 5 + lift;
+            c.cap.rotation.set(
+                Math.sin(elapsed * 0.6 + c.phase) * 0.25 * lift,
+                Math.cos(elapsed * 0.4 + c.phase) * 0.25 * lift,
+                Math.cos(elapsed * 0.7 + c.phase) * 0.25 * lift);
             c.cap.scale.setScalar(Math.max(0.001, 1 - p));
         });
         renderer.render(scene, camera);
+        warmedUp = true;
     }
     renderer.setAnimationLoop(frame);
 
     canvas.addEventListener("webglcontextlost", () => {
         renderer.setAnimationLoop(null);
-        board.visible = false;
         fallback();
     });
 }

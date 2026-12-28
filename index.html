@@ -6,7 +6,7 @@
 
     <title>Vo Tuan Huy | Front-end Developer</title>
     <meta name="description" content="Portfolio of Vo Tuan Huy, a front-end developer from Ho Chi Minh City. Projects, skills, experience and contact information.">
-    <meta name="theme-color" content="#0b1014">
+    <meta name="theme-color" content="#020817">
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="Vo Tuan Huy | Front-end Developer">
@@ -27,7 +27,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 
@@ -40,279 +40,228 @@
     <canvas id="keyboard" aria-hidden="true"></canvas>
 
     <header class="topbar">
-        <a href="#home" class="logo">Vo Tuan <span>Huy</span></a>
-        <button type="button" id="theme-toggle" class="icon-btn fas fa-sun" aria-label="Switch to light theme" title="Switch to light theme"></button>
-        <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
+        <a href="#home" class="logo">Vo Tuan Huy</a>
+        <button type="button" id="theme-toggle" class="icon-btn fas fa-moon" aria-label="Switch to light theme" title="Switch to light theme"></button>
+        <a href="https://github.com/votuanhuy2910" class="top-link" target="_blank" rel="noopener" aria-label="GitHub: votuanhuy2910"><i class="fab fa-github" aria-hidden="true"></i><span>votuanhuy2910</span></a>
+        <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="menu"><span class="menu-label">Menu</span><span class="lines" aria-hidden="true"><i></i><i></i></span></button>
     </header>
 
+    <div class="menu-shade" id="menu-shade"></div>
     <div class="menu" id="menu" inert>
-        <nav class="navbar">
+        <nav class="navbar" aria-label="Main">
             <a href="#home" class="active">home</a>
             <a href="#about">about</a>
+            <a href="#skills">skills</a>
+            <a href="#exp">experience</a>
             <a href="#edu">education</a>
-            <a href="#exp">experiences</a>
-            <a href="#portfolio">portfolio</a>
+            <a href="#portfolio">projects</a>
             <a href="#contact">contact</a>
         </nav>
-        <div class="share">
-                    <a href="https://www.facebook.com/tuanhuy.2910" class="icon-btn fab fa-facebook" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"></a>
-                    <a href="https://www.youtube.com/channel/UCq6K4QQNVUs1Zm_7klqGa0g" class="icon-btn fab fa-youtube" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"></a>
-                    <a href="https://github.com/votuanhuy2910" class="icon-btn fab fa-github" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"></a>
-        </div>
     </div>
 
     <main>
         <section class="home" id="home">
             <div class="content">
-                <p class="hi">Hi there...</p>
-                <h1><small>i am</small> <span>vo</span> <span>tuan</span> <span>huy</span></h1>
+                <p class="hi">Hi, I am</p>
+                <h1>Vo Tuan <br>Huy</h1>
                 <p class="info">
-                    <span class="sr-only">i am a front-end developer</span>
-                    <span aria-hidden="true">I am a <span class="typing" data-words='["front-end developer", "web developer", "mobile developer"]'>front-end developer</span><span class="caret"></span></span>
+                    <span class="sr-only">A front-end developer</span>
+                    <span aria-hidden="true">A <span class="typing" data-words='["Front-end Developer", "Web Developer", "Mobile Developer"]'>Front-end Developer</span></span>
                 </p>
-                <div class="actions">
-                    <a href="assets/pdf/VO-TUAN-HUY-TopCV-NEW.pdf" class="btn" download>download CV</a>
-                    <a href="#about" class="btn btn-outline">about me</a>
-                </div>
-                <div class="share">
-                    <a href="https://www.facebook.com/tuanhuy.2910" class="icon-btn fab fa-facebook" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"></a>
-                    <a href="https://www.youtube.com/channel/UCq6K4QQNVUs1Zm_7klqGa0g" class="icon-btn fab fa-youtube" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"></a>
-                    <a href="https://github.com/votuanhuy2910" class="icon-btn fab fa-github" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"></a>
+                <div class="hero-actions">
+                    <a href="assets/pdf/VO-TUAN-HUY-TopCV-NEW.pdf" class="btn btn-main" download><i class="far fa-file" aria-hidden="true"></i> Download CV</a>
+                    <a href="#contact" class="btn">Contact Me</a>
+                    <a href="https://www.facebook.com/tuanhuy.2910" class="btn btn-social fab fa-facebook" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"></a>
+                    <a href="https://www.youtube.com/channel/UCq6K4QQNVUs1Zm_7klqGa0g" class="btn btn-social fab fa-youtube" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"></a>
+                    <a href="https://github.com/votuanhuy2910" class="btn btn-social fab fa-github" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"></a>
                 </div>
             </div>
-            <div class="kb-slot" data-pose="hero"></div>
+            <a href="#about" class="mouse" aria-label="Scroll to the next section"><span></span></a>
         </section>
 
         <section class="about" id="about">
-            <h2 class="heading reveal">about <span>me</span></h2>
-            <div class="about-grid">
-                <div class="portrait reveal">
+            <header class="heading"><h2>About Me</h2></header>
+            <div class="panel about-panel reveal">
+                <div class="about-top">
                     <img src="assets/img/avt.jpg" alt="Portrait of Vo Tuan Huy" width="960" height="960" loading="lazy">
+                    <div>
+                        <h3>My name is Vo Tuan Huy &amp; I am a front-end developer</h3>
+                        <p>I graduated in Information Technology (Software Engineering - Information Systems) from Ho Chi Minh City University of Education.</p>
+                    </div>
                 </div>
-                <div class="reveal">
-                    <h3>my name is <span class="cap">vo tuan huy</span> &amp; <span class="cap">i</span> am a front-end developer</h3>
-                    <p class="lead">I graduated in Information Technology (Software Engineering - Information Systems) from Ho Chi Minh City University of Education</p>
-                    <dl class="facts">
-                        <div><dt>age</dt><dd id="age" data-birthday="2000-10-29">26</dd></div>
-                        <div><dt>phone</dt><dd>+84 789 833 953</dd></div>
-                        <div><dt>gender</dt><dd class="cap">male</dd></div>
-                        <div><dt>email</dt><dd>votuanhuy2910@gmail.com</dd></div>
-                        <div><dt>language</dt><dd class="cap">vietnamese, english</dd></div>
-                        <div><dt>country</dt><dd>Vietnam</dd></div>
-                        <div><dt>work</dt><dd class="cap">front-end developer</dd></div>
-                        <div><dt>experience</dt><dd class="cap">under 1 year</dd></div>
-                    </dl>
-                    <a href="#contact" class="btn">contact me</a>
-                </div>
+                <dl class="facts">
+                    <div><dt>Age</dt><dd id="age" data-birthday="2000-10-29">26</dd></div>
+                    <div><dt>Gender</dt><dd>Male</dd></div>
+                    <div><dt>Phone</dt><dd>+84 789 833 953</dd></div>
+                    <div><dt>Email</dt><dd>votuanhuy2910@gmail.com</dd></div>
+                    <div><dt>Language</dt><dd>Vietnamese, English</dd></div>
+                    <div><dt>Country</dt><dd>Vietnam</dd></div>
+                    <div><dt>Work</dt><dd>Front-end Developer</dd></div>
+                    <div><dt>Experience</dt><dd>Under 1 year</dd></div>
+                </dl>
             </div>
         </section>
 
         <section class="skills" id="skills">
-            <div class="skills-text">
-                <h2 class="heading reveal"><span>my</span> skills</h2>
-                <div class="bars reveal">
-                    <div class="progress" data-key="html">
-                        <h3>HTML <span>95%</span></h3>
-                        <div class="bar"><span data-percent="95" style="--p:95%"></span></div>
+            <header class="heading">
+                <h2>My Skills</h2>
+                <p class="hint">(hint: press a key)</p>
+            </header>
+            <p class="sr-only" id="readout" aria-live="polite"></p>
+            <!-- Read by screen readers; shown to everyone when 3D is unavailable -->
+            <ul class="skill-list">
+                <li>HTML <b>95%</b></li>
+                <li>CSS <b>80%</b></li>
+                <li>JavaScript <b>60%</b></li>
+                <li>UI/UX Design <b>75%</b></li>
+                <li>React</li>
+                <li>Laravel</li>
+                <li>GitHub</li>
+                <li>Flutter</li>
+                <li>PHP</li>
+                <li>MySQL</li>
+                <li>C#</li>
+                <li>C++</li>
+                <li>Visual Studio Code</li>
+            </ul>
+        </section>
+
+        <section class="exp" id="exp">
+            <header class="heading">
+                <h2>Experience</h2>
+                <p>My professional journey.</p>
+            </header>
+            <div class="stack">
+                <article class="panel job reveal">
+                    <div class="job-head">
+                        <div>
+                            <h3>Front-end Developer Internship</h3>
+                            <p>WEAI Technology - Education</p>
+                        </div>
+                        <p class="when">Jun 2022 - Oct 2022</p>
                     </div>
-                    <div class="progress" data-key="css">
-                        <h3>CSS <span>80%</span></h3>
-                        <div class="bar"><span data-percent="80" style="--p:80%"></span></div>
+                    <ul>
+                        <li>Trained in React.</li>
+                        <li>Built modules for the project.</li>
+                    </ul>
+                    <p class="chips"><span><i class="fab fa-react" aria-hidden="true"></i> React</span></p>
+                </article>
+                <article class="panel job reveal">
+                    <div class="job-head">
+                        <div>
+                            <h3>Mobile Developer Internship</h3>
+                            <p>Fintech Draco Corporation</p>
+                        </div>
+                        <p class="when">Feb 2022 - May 2022</p>
                     </div>
-                    <div class="progress" data-key="js">
-                        <h3>JavaScript <span>60%</span></h3>
-                        <div class="bar"><span data-percent="60" style="--p:60%"></span></div>
-                    </div>
-                    <div class="progress" data-key="uiux">
-                        <h3>UI/UX Design <span>75%</span></h3>
-                        <div class="bar"><span data-percent="75" style="--p:75%"></span></div>
-                    </div>
-                </div>
-            </div>
-            <div class="stage">
-                <div class="kb-slot" data-pose="skills"></div>
-                <p class="readout" id="readout" aria-live="polite"><strong></strong><span></span></p>
+                    <ul>
+                        <li>ERP (business management) software development.</li>
+                    </ul>
+                    <p class="chips"><span><i class="fas fa-mobile-screen" aria-hidden="true"></i> Flutter</span><span><i class="fas fa-code" aria-hidden="true"></i> Visual Studio Code</span></p>
+                </article>
             </div>
         </section>
 
         <section class="edu" id="edu">
-            <h2 class="heading reveal">my <span>education</span></h2>
-            <ol class="timeline" id="timeline">
-                <li class="step reveal">
-                    <i class="fas fa-code" aria-hidden="true"></i>
-                    <p class="when">(2018 - 2019)</p>
-                    <div>
-                        <h3>developer</h3>
-                        <p>Introduction</p>
-                        <p>Basic - C++ / C#</p>
-                    </div>
+            <header class="heading">
+                <h2>Education</h2>
+                <p>Ho Chi Minh City University of Education</p>
+            </header>
+            <ol class="stack">
+                <li class="panel step reveal">
+                    <div><h3>Graduate</h3><p>Software Engineering - Information Systems</p></div>
+                    <p class="when now">Jul 2022</p>
                 </li>
-                <li class="step reveal">
-                    <i class="fas fa-water" aria-hidden="true"></i>
-                    <p class="when">(2019 - 2020)</p>
-                    <div>
-                        <h3>front-end developer</h3>
-                        <p>Web Designer</p>
-                        <p>HTML - CSS - JS</p>
-                    </div>
+                <li class="panel step reveal">
+                    <div><h3>Web Developer</h3><p>Website: HTML - CSS - JS &amp; PHP</p></div>
+                    <p class="when">2021 - 2022</p>
                 </li>
-                <li class="step reveal">
-                    <i class="fas fa-mobile" aria-hidden="true"></i>
-                    <p class="when">(2020 - 2021)</p>
-                    <div>
-                        <h3>front-end &amp; mobile developer</h3>
-                        <p>Web &amp; Mobile Designer</p>
-                        <p>HTML - CSS - JS &amp; Flutter</p>
-                    </div>
+                <li class="panel step reveal">
+                    <div><h3>Front-end &amp; Mobile Developer</h3><p>Web &amp; Mobile Designer: HTML - CSS - JS &amp; Flutter</p></div>
+                    <p class="when">2020 - 2021</p>
                 </li>
-                <li class="step reveal">
-                    <i class="fa-solid fa-earth-americas" aria-hidden="true"></i>
-                    <p class="when">(2021 - 2022)</p>
-                    <div>
-                        <h3>web developer</h3>
-                        <p>Website</p>
-                        <p>HTML - CSS - JS &amp; PHP</p>
-                    </div>
+                <li class="panel step reveal">
+                    <div><h3>Front-end Developer</h3><p>Web Designer: HTML - CSS - JS</p></div>
+                    <p class="when">2019 - 2020</p>
                 </li>
-                <li class="step reveal">
-                    <i class="fas fa-user-graduate" aria-hidden="true"></i>
-                    <p class="when">(07/2022)</p>
-                    <div>
-                        <h3>graduate</h3>
-                        <p>Ho Chi Minh City University of Education</p>
-                        <p>Software Engineering - Information Systems</p>
-                    </div>
+                <li class="panel step reveal">
+                    <div><h3>Developer</h3><p>Introduction: Basic - C++ / C#</p></div>
+                    <p class="when">2018 - 2019</p>
                 </li>
             </ol>
         </section>
 
-        <section class="exp" id="exp">
-            <h2 class="heading reveal"><span>my</span> experiences</h2>
-            <div class="exp-list">
-                <article class="job reveal">
-                    <p class="when">(6/2022 - 10/2022)</p>
-                    <h3>front-end developer internship</h3>
-                    <p>training skills react &amp; build module for project</p>
-                </article>
-                <article class="job reveal">
-                    <p class="when">(2/2022 - 5/2022)</p>
-                    <h3>mobile developer internship</h3>
-                    <p>ERP software development</p>
-                </article>
-            </div>
-        </section>
-
         <section class="portfolio" id="portfolio">
-            <h2 class="heading reveal">my <span>portfolio</span></h2>
+            <header class="heading"><h2>Projects</h2></header>
             <div class="projects">
-                <article class="project reveal">
-                    <a class="shot" href="https://mp3-vth.vercel.app" target="_blank" rel="noopener" aria-label="Open MP3 project">
-                        <img src="assets/img/mp3.webp" alt="Screenshot of the MP3 music player project" width="1400" height="1089" loading="lazy">
+                <article class="project reveal" style="--wall: linear-gradient(135deg, #ff5f6d, #7a2ff7 55%, #1fa2ff)">
+                    <a href="https://mp3-vth.vercel.app" target="_blank" rel="noopener">
+                        <img src="assets/img/mp3.webp" alt="" width="1400" height="1089" loading="lazy">
+                        <span class="caption"><strong>MP3 Project</strong><span>Listen to music and relax</span></span>
                     </a>
-                    <div class="project-info">
-                        <div>
-                            <h3>mp3 project</h3>
-                            <p>Listen to music and relax</p>
-                        </div>
-                        <button type="button" class="icon-btn fas fa-link" data-copy="https://mp3-vth.vercel.app" title="Copy link" aria-label="Copy link"></button>
-                        <a href="https://mp3-vth.vercel.app" target="_blank" rel="noopener" title="Open MP3 project" aria-label="Open MP3 project" class="icon-btn fas fa-arrow-up-right-from-square"></a>
-                    </div>
+                    <button type="button" class="copy fas fa-link" data-copy="https://mp3-vth.vercel.app" title="Copy link" aria-label="Copy link to MP3 Project"></button>
                 </article>
-                <article class="project reveal">
-                    <a class="shot" href="https://ecommerce-vth.vercel.app" target="_blank" rel="noopener" aria-label="Open e-commerce project">
-                        <img src="assets/img/ecommerce.webp" alt="Screenshot of the e-commerce project" width="1400" height="825" loading="lazy">
+                <article class="project reveal" style="--wall: linear-gradient(135deg, #0b5fff, #29c5f6 60%, #d6f6ff)">
+                    <a href="https://ecommerce-vth.vercel.app" target="_blank" rel="noopener">
+                        <img src="assets/img/ecommerce.webp" alt="" width="1400" height="825" loading="lazy">
+                        <span class="caption"><strong>E-com Project</strong><span>Exchange and sell products</span></span>
                     </a>
-                    <div class="project-info">
-                        <div>
-                            <h3>e-com project</h3>
-                            <p>Exchange and sell products</p>
-                        </div>
-                        <button type="button" class="icon-btn fas fa-link" data-copy="https://ecommerce-vth.vercel.app" title="Copy link" aria-label="Copy link"></button>
-                        <a href="https://ecommerce-vth.vercel.app" target="_blank" rel="noopener" title="Open e-commerce project" aria-label="Open e-commerce project" class="icon-btn fas fa-arrow-up-right-from-square"></a>
-                    </div>
+                    <button type="button" class="copy fas fa-link" data-copy="https://ecommerce-vth.vercel.app" title="Copy link" aria-label="Copy link to E-com Project"></button>
                 </article>
-                <article class="project reveal">
-                    <a class="shot" href="https://blog-vth.vercel.app" target="_blank" rel="noopener" aria-label="Open blog project">
-                        <img src="assets/img/blog.webp" alt="Screenshot of the blog project" width="1400" height="659" loading="lazy">
+                <article class="project reveal" style="--wall: linear-gradient(135deg, #ffb457, #ff705b 50%, #51356b)">
+                    <a href="https://blog-vth.vercel.app" target="_blank" rel="noopener">
+                        <img src="assets/img/blog.webp" alt="" width="1400" height="659" loading="lazy">
+                        <span class="caption"><strong>Blog Project</strong><span>Introduce yourself</span></span>
                     </a>
-                    <div class="project-info">
-                        <div>
-                            <h3>blog project</h3>
-                            <p>Introduce yourself</p>
-                        </div>
-                        <button type="button" class="icon-btn fas fa-link" data-copy="https://blog-vth.vercel.app" title="Copy link" aria-label="Copy link"></button>
-                        <a href="https://blog-vth.vercel.app" target="_blank" rel="noopener" title="Open blog project" aria-label="Open blog project" class="icon-btn fas fa-arrow-up-right-from-square"></a>
-                    </div>
+                    <button type="button" class="copy fas fa-link" data-copy="https://blog-vth.vercel.app" title="Copy link" aria-label="Copy link to Blog Project"></button>
                 </article>
-                <article class="project reveal">
-                    <a class="shot" href="https://portfolio-vth.vercel.app" target="_blank" rel="noopener" aria-label="Open portfolio">
-                        <img src="assets/img/portfolio-2026.jpg" alt="Screenshot of this portfolio website" width="1440" height="900" loading="lazy">
+                <article class="project reveal" style="--wall: linear-gradient(135deg, #0a1f44, #1670c4 55%, #7fe3d4)">
+                    <a href="https://portfolio-vth.vercel.app" target="_blank" rel="noopener">
+                        <img src="assets/img/portfolio-2026.jpg" alt="" width="1440" height="900" loading="lazy">
+                        <span class="caption"><strong>CV Project</strong><span>Curriculum vitae</span></span>
                     </a>
-                    <div class="project-info">
-                        <div>
-                            <h3>cv project</h3>
-                            <p>Curriculum vitae</p>
-                        </div>
-                        <button type="button" class="icon-btn fas fa-link" data-copy="https://portfolio-vth.vercel.app" title="Copy link" aria-label="Copy link"></button>
-                        <a href="https://portfolio-vth.vercel.app" target="_blank" rel="noopener" title="Open portfolio" aria-label="Open portfolio" class="icon-btn fas fa-arrow-up-right-from-square"></a>
-                    </div>
+                    <button type="button" class="copy fas fa-link" data-copy="https://portfolio-vth.vercel.app" title="Copy link" aria-label="Copy link to CV Project"></button>
                 </article>
             </div>
         </section>
 
         <section class="contact" id="contact">
-            <h2 class="heading reveal">contact <span>me</span></h2>
-            <div class="contact-intro reveal">
-                <span class="tag">open to work</span>
-                <h3>let's build something together</h3>
-                <p class="lead">I'm looking for front-end developer roles and freelance web projects. Send me an email or reach me on any of the channels here.</p>
-                <div class="actions">
-                    <a href="mailto:votuanhuy2910@gmail.com?subject=Hello%20Huy" class="btn"><i class="fas fa-paper-plane" aria-hidden="true"></i> send an email</a>
-                    <a href="assets/pdf/VO-TUAN-HUY-TopCV-NEW.pdf" class="btn btn-outline" download><i class="fas fa-download" aria-hidden="true"></i> download CV</a>
-                </div>
-            </div>
-            <div class="contact-cards">
-                <div class="card reveal">
-                    <i class="fas fa-envelope" aria-hidden="true"></i>
-                    <div><span class="label">email</span><a href="mailto:votuanhuy2910@gmail.com" class="value">votuanhuy2910@gmail.com</a></div>
-                    <button type="button" class="icon-btn fas fa-copy" data-copy="votuanhuy2910@gmail.com" title="Copy email" aria-label="Copy email"></button>
-                </div>
-                <div class="card reveal">
-                    <i class="fas fa-phone" aria-hidden="true"></i>
-                    <div><span class="label">phone</span><a href="tel:+84789833953" class="value">+84 789 833 953</a></div>
-                    <button type="button" class="icon-btn fas fa-copy" data-copy="+84789833953" title="Copy phone number" aria-label="Copy phone number"></button>
-                </div>
-                <div class="card reveal">
-                    <i class="fas fa-location-dot" aria-hidden="true"></i>
-                    <div><span class="label">location</span><span class="value">Ho Chi Minh City, Vietnam</span></div>
-                </div>
-                <a class="card reveal" href="https://github.com/votuanhuy2910" target="_blank" rel="noopener">
-                    <i class="fab fa-github" aria-hidden="true"></i>
-                    <div><span class="label">github</span><span class="value">votuanhuy2910</span></div>
-                    <span class="go fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
-                </a>
-                <a class="card reveal" href="https://www.facebook.com/tuanhuy.2910" target="_blank" rel="noopener">
-                    <i class="fab fa-facebook" aria-hidden="true"></i>
-                    <div><span class="label">facebook</span><span class="value">tuanhuy.2910</span></div>
-                    <span class="go fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
-                </a>
-                <a class="card reveal" href="https://www.youtube.com/channel/UCq6K4QQNVUs1Zm_7klqGa0g" target="_blank" rel="noopener">
-                    <i class="fab fa-youtube" aria-hidden="true"></i>
-                    <div><span class="label">youtube</span><span class="value">Vo Tuan Huy</span></div>
-                    <span class="go fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
-                </a>
+            <header class="heading"><h2>LET'S BUILD <br>SOMETHING TOGETHER</h2></header>
+            <div class="panel contact-panel reveal">
+                <h3>Contact Me</h3>
+                <p>I'm looking for front-end developer roles and freelance web projects. Contact me directly at <a href="mailto:votuanhuy2910@gmail.com">votuanhuy2910@gmail.com</a> or <a href="tel:+84789833953">+84 789 833 953</a>, or write your message here.</p>
+                <form id="contact-form">
+                    <label>Full name
+                        <input type="text" name="name" autocomplete="name" placeholder="Your Name" required>
+                    </label>
+                    <label>Email Address
+                        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+                    </label>
+                    <label class="wide">Your Message
+                        <textarea name="message" rows="5" placeholder="Tell me about your project" required></textarea>
+                    </label>
+                    <p class="wide">This opens your email app with the message filled in.</p>
+                    <button type="submit" class="btn wide">Write Email <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                </form>
             </div>
         </section>
     </main>
 
     <footer class="credits">
         <span>&copy; <span id="year">2026</span> Vo Tuan Huy. All rights reserved.</span>
-        <a href="#home" class="icon-btn fas fa-arrow-up" title="Back to top" aria-label="Back to top"></a>
+        <div class="share">
+            <a href="https://github.com/votuanhuy2910" class="icon-btn fab fa-github" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"></a>
+            <a href="https://www.facebook.com/tuanhuy.2910" class="icon-btn fab fa-facebook" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"></a>
+            <a href="https://www.youtube.com/channel/UCq6K4QQNVUs1Zm_7klqGa0g" class="icon-btn fab fa-youtube" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"></a>
+        </div>
+        <a href="#home">Back to top</a>
     </footer>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="assets/vendor/lenis/lenis.min.js"></script>
     <script src="main.js"></script>
+    <script src="cursor.js"></script>
     <script type="module" src="keyboard.js"></script>
 </body>
 </html>

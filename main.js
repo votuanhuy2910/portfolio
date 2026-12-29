@@ -4,10 +4,10 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 // ---------- Smooth wheel scrolling (Lenis): each wheel notch glides instead of jumping ----------
 const lenis = !reduceMotion && window.Lenis ? new Lenis({
     autoRaf: true,
-    duration: 2,
+    lerp: 0.1,
     anchors: true,
-    // Let the menu and a long message scroll on their own
-    prevent: node => node.id === "menu" || (node.tagName === "TEXTAREA" && node.scrollHeight > node.clientHeight),
+    // Let the menu and the terminal scroll on their own
+    prevent: node => node.id === "menu" || (node.id === "log" && node.scrollHeight > node.clientHeight),
 }) : null;
 
 // ---------- Drop-down menu ----------
@@ -73,25 +73,24 @@ const topbar = document.querySelector(".topbar");
 const pinned = [...document.querySelectorAll(".heading")]
     .filter(el => getComputedStyle(el).position === "sticky" && el.nextElementSibling)
     .map(el => ({ el, next: el.nextElementSibling }))
-    .filter(item => !item.next.classList.contains("sr-only"));
+    .filter(item => !item.next.classList.contains("stats"));
 const linked = [...navLinks].map(link => ({ link, section: document.querySelector(link.hash) }));
 
 function onScroll() {
-    topbar.classList.toggle("scrolled", window.scrollY > 40);
-
-    let current = linked[0];
-    linked.forEach(item => {
-        if (item.section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = item;
-    });
-    if (window.scrollY + window.innerHeight >= root.scrollHeight - 4) current = linked[linked.length - 1];
-    navLinks.forEach(link => link.classList.toggle("active", link === current.link));
-
-    // Fade a pinned title while its cards slide over it, so it never shows in the gaps
-    pinned.forEach(({ el, next }) => {
+    // Read every position first and write styles after, so the browser lays out only once
+    const line = window.innerHeight * 0.4;
+    const tops = linked.map(item => item.section.getBoundingClientRect().top);
+    const fades = pinned.map(({ el, next }) => {
         const box = el.getBoundingClientRect();
-        const left = (next.getBoundingClientRect().top - box.top) / box.height;
-        el.style.opacity = Math.min(1, Math.max(0, left));
+        return (next.getBoundingClientRect().top - box.top) / box.height;
     });
+    const atEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 4;
+
+    const current = atEnd ? linked.length - 1 : Math.max(0, tops.findLastIndex(top => top <= line));
+    topbar.classList.toggle("scrolled", window.scrollY > 40);
+    linked.forEach(({ link }, i) => link.classList.toggle("active", i === current));
+    // Fade a pinned title while its cards slide over it, so it never shows in the gaps
+    pinned.forEach(({ el }, i) => { el.style.opacity = Math.min(1, Math.max(0, fades[i])); });
 }
 
 window.addEventListener("scroll", onScroll, { passive: true });
@@ -138,15 +137,162 @@ document.querySelectorAll("[data-copy]").forEach(btn => {
     });
 });
 
-// ---------- Contact form: the site has no server, so hand the message to the visitor's email app ----------
-document.querySelector("#contact-form").addEventListener("submit", (e) => {
+// ---------- Ask me: terminal ----------
+// Each answer is a list of lines. A line is text, or a list mixing text and [label, address] links.
+const EMAIL_LINE = ["Email     ", ["votuanhuy2910@gmail.com", "mailto:votuanhuy2910@gmail.com"]];
+const PHONE_LINE = ["Phone     ", ["+84 789 833 953", "tel:+84789833953"]];
+const CV = "assets/pdf/VO-TUAN-HUY-TopCV-NEW.pdf";
+const COMMANDS = {
+    help: () => ["Commands: " + Object.keys(COMMANDS).join(", ")],
+    skills: () => [
+        ...[...document.querySelectorAll(".stat")].map(el => ({
+            bar: el.querySelector("span").textContent,
+            level: parseInt(el.querySelector("b").textContent, 10),
+            color: el.style.getPropertyValue("--key"),
+        })),
+        "Also: " + [...document.querySelectorAll(".skill-list li")].map(li => li.textContent).join(", "),
+    ],
+    experience: () => [...document.querySelectorAll(".job")].map(job =>
+        `${job.querySelector(".when").textContent}\n${job.querySelector("h3").textContent}, ${job.querySelector(".company").textContent}`),
+    education: () => ["Ho Chi Minh City University of Education", ...[...document.querySelectorAll(".stair")].map(step =>
+        `${step.querySelector("p").textContent.padEnd(13)}${step.querySelector("h3").textContent}`)],
+    projects: () => [...document.querySelectorAll(".project")].map(card => {
+        const url = card.querySelector(".project-links a").href;
+        return [card.querySelector("h3").textContent.padEnd(16), [new URL(url).host, url]];
+    }),
+    contact: () => [EMAIL_LINE, PHONE_LINE,
+        ["GitHub    ", ["votuanhuy2910", "https://github.com/votuanhuy2910"]],
+        ["Facebook  ", ["tuanhuy.2910", "https://www.facebook.com/tuanhuy.2910"]]],
+    cv: () => [["Here it is: ", ["Download CV", CV]]],
+    hire: () => ["Good choice. I'm open to front-end developer roles and freelance web projects.", EMAIL_LINE, PHONE_LINE, ["CV        ", ["Download CV", CV]]],
+    theme: () => {
+        themeToggle.click();
+        return [`Switched to the ${root.dataset.theme} theme.`];
+    },
+    clear: () => [],
+};
+const log = document.querySelector("#log");
+const commandInput = document.querySelector("#command");
+const past = [];
+let pastIndex = 0;
+let finishTyping = null;
+
+function buildLine(line) {
+    const p = document.createElement("p");
+    if (line.bar) {
+        p.className = "bar-line";
+        p.style.setProperty("--key", line.color);
+        p.style.setProperty("--level", line.level);
+        const name = document.createElement("span"), value = document.createElement("span");
+        name.textContent = line.bar;
+        value.textContent = `${line.level}%`;
+        p.append(name, document.createElement("i"), value);
+        return p;
+    }
+    [].concat(line).forEach(part => {
+        if (!Array.isArray(part)) return p.append(part);
+        const a = document.createElement("a");
+        [a.textContent, a.href] = part;
+        if (part[1] === CV) a.download = "";
+        else if (part[1].startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
+        p.append(a);
+    });
+    return p;
+}
+
+// Type the lines out, nudging the 3D keyboard along the way
+function typeOut(lines) {
+    finishTyping?.();
+    const items = lines.map(p => {
+        const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push({ node: walker.currentNode, text: walker.currentNode.data });
+        return { p, nodes };
+    });
+    const showAll = () => {
+        items.forEach(({ p, nodes }) => {
+            nodes.forEach(n => { n.node.data = n.text; });
+            log.append(p);
+        });
+        log.scrollTop = log.scrollHeight;
+    };
+    if (reduceMotion) return showAll();
+
+    const queue = items.flatMap(({ p, nodes }) => nodes.map((n, i) => ({ ...n, line: i === 0 ? p : null })));
+    items.forEach(({ nodes }) => nodes.forEach(n => { n.node.data = ""; }));
+    let at = 0, chars = 0, last = performance.now(), beat = 0, raf;
+    finishTyping = () => { cancelAnimationFrame(raf); showAll(); finishTyping = null; };
+    const tick = now => {
+        chars += (now - last) * 0.14;
+        last = now;
+        while (at < queue.length) {
+            const item = queue[at];
+            if (item.line) log.append(item.line);
+            item.node.data = item.text.slice(0, Math.floor(chars));
+            if (chars < item.text.length) break;
+            chars -= item.text.length;
+            at++;
+        }
+        log.scrollTop = log.scrollHeight;
+        if (now - beat > 70) {
+            beat = now;
+            document.dispatchEvent(new CustomEvent("terminal-type"));
+        }
+        if (at < queue.length) raf = requestAnimationFrame(tick);
+        else finishTyping = null;
+    };
+    raf = requestAnimationFrame(tick);
+}
+
+function run(raw) {
+    const text = raw.trim();
+    if (!text) return;
+    past.push(text);
+    pastIndex = past.length;
+    const name = text.toLowerCase();
+    finishTyping?.();
+    if (name === "clear") {
+        log.replaceChildren();
+        return;
+    }
+    const asked = document.createElement("p");
+    asked.className = "asked";
+    asked.textContent = `> ${text}`;
+    log.append(asked);
+    const lines = (Object.hasOwn(COMMANDS, name) ? COMMANDS[name]() : [`Command not found: ${text}. Type help to see what works.`]).map(buildLine);
+    document.querySelector("#answer").textContent = lines.map(p => p.textContent).join(". ");
+    typeOut(lines);
+}
+
+document.querySelector("#prompt").addEventListener("submit", (e) => {
     e.preventDefault();
-    const data = new FormData(e.target);
-    const subject = `Portfolio message from ${data.get("name")}`;
-    const body = `${data.get("message")}\n\n${data.get("name")}\n${data.get("email")}`.replace(/\r?\n/g, "\r\n");
-    window.location.href = `mailto:votuanhuy2910@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    showToast("Opening your email app...");
+    run(commandInput.value || commandInput.placeholder);
+    commandInput.value = "";
 });
+document.querySelectorAll("[data-run]").forEach(btn => btn.addEventListener("click", () => run(btn.dataset.run)));
+// Arrow keys bring back earlier commands
+commandInput.addEventListener("keydown", (e) => {
+    const move = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!move || !past.length) return;
+    e.preventDefault();
+    pastIndex = Math.min(past.length, Math.max(0, pastIndex + move));
+    commandInput.value = past[pastIndex] ?? "";
+});
+
+// ---------- Project artwork leans towards the pointer ----------
+if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll(".project").forEach(card => {
+        const art = card.querySelector(".art");
+        let box;
+        const lean = (x, y) => { art.style.setProperty("--mx", x); art.style.setProperty("--my", y); };
+        card.addEventListener("pointerenter", () => { box = null; });
+        card.addEventListener("pointermove", (e) => {
+            box ??= { left: card.getBoundingClientRect().left, top: card.getBoundingClientRect().top + window.scrollY, width: card.offsetWidth, height: card.offsetHeight };
+            lean(((e.clientX - box.left) / box.width * 2 - 1).toFixed(2), ((e.clientY + window.scrollY - box.top) / box.height * 2 - 1).toFixed(2));
+        }, { passive: true });
+        card.addEventListener("pointerleave", () => lean(0, 0));
+    });
+}
 
 // ---------- Age from birthday, and the current year in the footer ----------
 const ageEl = document.querySelector("#age");
@@ -201,7 +347,7 @@ let dots = [];
 let lastScroll = window.scrollY;
 
 function sizeParticles() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1; // soft dots gain nothing from a sharper, heavier canvas
     particles.width = window.innerWidth * dpr;
     particles.height = window.innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -1,36 +1,75 @@
-// Elastic cursor: a ring that springs after the mouse and hugs the button under it.
-// Behaviour and values adapted from github.com/Naresh-Khatri/3d-portfolio (MIT),
-// see assets/keyboard/LICENSE-3d-portfolio.txt
+// Cursor ring: follows the mouse on a spring and hugs the button under it.
+// Idea from github.com/Naresh-Khatri/3d-portfolio (MIT), see assets/keyboard/LICENSE-3d-portfolio.txt
 (() => {
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const SIZE = 50, WRAP_PADDING = 8, WRAP_RADIUS = 12;
-    const TARGETS = ".btn, .icon-btn, .top-link, .logo, .copy, #menu-toggle, .navbar a, .credits > a";
-
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const limit = (v, max) => Math.max(-max, Math.min(max, v));
-    const elastic = (p, period) => p >= 1 ? 1 : 1 + 2 ** (-10 * p) * Math.sin((p - period / 4) * 2 * Math.PI / period);
+    const SIZE = 44, PADDING = 7, RADIUS = 12;
+    const TARGETS = ".btn, .icon-btn, .top-link, .logo, #menu-toggle, .navbar a, .credits > a";
+    // The spring keeps its speed when the goal moves, so the ring never restarts mid-motion
+    const STIFFNESS = 420, DAMPING = 36;
 
     const ring = document.createElement("div");
-    const dot = document.createElement("div");
     ring.className = "cursor-ring";
-    dot.className = "cursor-dot";
-    ring.ariaHidden = dot.ariaHidden = "true";
-    document.body.append(ring, dot);
+    ring.ariaHidden = "true";
+    document.body.append(ring);
 
+    const axis = value => ({ value, speed: 0 });
+    const x = axis(0), y = axis(0), w = axis(SIZE), h = axis(SIZE);
     const pointer = { x: 0, y: 0 };
-    const pos = { x: 0, y: 0 };                 // springs after the pointer
-    const spring = { x: 0, y: 0, start: 0 };    // where and when the current spring began
-    const shape = { x: 0, y: 0, w: SIZE, h: SIZE, r: SIZE / 2 };
-    const releasing = new Map();                // buttons swinging back into place
-    let target = null, pull = { x: 0, y: 0 };
-    let visible = false;
+    let target = null, visible = false, running = false, last = 0, size = "";
 
-    function release() {
-        if (!target) return;
-        releasing.set(target, { ...pull, start: performance.now() });
-        target = null;
+    function step(a, goal, dt) {
+        a.speed += ((goal - a.value) * STIFFNESS - a.speed * DAMPING) * dt;
+        a.value += a.speed * dt;
+        return Math.abs(goal - a.value) + Math.abs(a.speed) * 0.01;
+    }
+
+    function frame(now) {
+        // Small fixed slices behave the same at 60, 120 or an uneven number of frames per second
+        const elapsed = Math.min(0.064, Math.max(0, now - last) / 1000);
+        last = now;
+        if (target && !target.isConnected) target = null;
+        const box = target?.getBoundingClientRect();
+        const goal = box
+            ? [box.left + box.width / 2, box.top + box.height / 2, box.width + PADDING * 2, box.height + PADDING * 2]
+            : [pointer.x, pointer.y, SIZE, SIZE];
+        const slices = Math.max(1, Math.ceil(elapsed / 0.004));
+        let rest = 0;
+        for (let i = 0; i < slices; i++) {
+            rest = Math.max(...[x, y, w, h].map((a, n) => step(a, goal[n], elapsed / slices)));
+        }
+
+        // Stretch along the direction of travel, only while free
+        const speed = target ? 0 : Math.hypot(x.speed, y.speed);
+        const stretch = Math.min(speed / 6000, 0.3);
+        const turn = stretch > 0.01 ? ` rotate(${Math.atan2(y.speed, x.speed).toFixed(3)}rad) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.7).toFixed(3)})` : "";
+        ring.style.transform = `translate3d(${x.value.toFixed(2)}px, ${y.value.toFixed(2)}px, 0) translate(-50%, -50%)${turn}`;
+
+        const nextSize = `${Math.round(w.value)}x${Math.round(h.value)}`;
+        if (nextSize !== size) {
+            size = nextSize;
+            ring.style.width = `${Math.round(w.value)}px`;
+            ring.style.height = `${Math.round(h.value)}px`;
+            ring.style.borderRadius = `${target ? RADIUS : Math.min(w.value, h.value) / 2}px`;
+        }
+
+        // Sleep once settled; a hugged button may still scroll, so stay awake for that
+        running = visible && (rest > 0.05 || Boolean(target));
+        if (running) requestAnimationFrame(frame);
+    }
+
+    function wake() {
+        if (running) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+    }
+
+    function show(on) {
+        if (on === visible) return;
+        visible = on;
+        ring.style.opacity = on ? 1 : 0;
     }
 
     window.addEventListener("pointermove", (e) => {
@@ -38,82 +77,20 @@
         pointer.x = e.clientX;
         pointer.y = e.clientY;
         if (!visible) {
-            visible = true;
-            Object.assign(pos, pointer);
-            Object.assign(shape, pointer);
+            Object.assign(x, axis(pointer.x));
+            Object.assign(y, axis(pointer.y));
         }
-        Object.assign(spring, pos, { start: performance.now() });
+        show(true);
+        wake();
     }, { passive: true });
 
     document.addEventListener("pointerover", (e) => {
         if (e.pointerType !== "mouse") return;
-        const next = e.target.closest?.(TARGETS) ?? null;
-        if (next === target) return;
-        release();
-        if (next) {
-            releasing.delete(next);
-            next.style.translate = "";
-            target = next;
-            pull = { x: 0, y: 0 };
-        }
-    });
-    document.documentElement.addEventListener("mouseleave", () => { release(); visible = false; });
-    window.addEventListener("blur", release);
+        target = e.target.closest?.(TARGETS) ?? null;
+        size = "";
+        wake();
+    }, { passive: true });
 
-    // Easing speeds were tuned per 60 Hz frame; keep them equal on faster screens
-    let last = performance.now();
-    function frame(now) {
-        const step = Math.min(3, Math.max(0, now - last) / (1000 / 60));
-        last = now;
-        const rate = t => 1 - (1 - t) ** step;
-
-        const k = elastic(Math.max(0, now - spring.start) / 1500, 0.5);
-        pos.x = spring.x + (pointer.x - spring.x) * k;
-        pos.y = spring.y + (pointer.y - spring.y) * k;
-
-        let transform = "";
-        if (target) {
-            const box = target.getBoundingClientRect();
-            const cx = box.left - pull.x + box.width / 2;
-            const cy = box.top - pull.y + box.height / 2;
-            const dx = pointer.x - cx, dy = pointer.y - cy;
-            pull.x = lerp(pull.x, limit(dx * 0.35, 12), rate(0.25));
-            pull.y = lerp(pull.y, limit(dy * 0.35, 12), rate(0.25));
-            target.style.translate = `${pull.x}px ${pull.y}px`;
-            const t = rate(0.2);
-            shape.x = lerp(shape.x, cx + pull.x + limit(dx * 0.12, 10), t);
-            shape.y = lerp(shape.y, cy + pull.y + limit(dy * 0.12, 10), t);
-            shape.w = lerp(shape.w, box.width + WRAP_PADDING * 2, t);
-            shape.h = lerp(shape.h, box.height + WRAP_PADDING * 2, t);
-            shape.r = lerp(shape.r, WRAP_RADIUS, t);
-        } else {
-            // The further the ring lags behind, the more it stretches
-            const vx = (pointer.x - pos.x) * 1.2, vy = (pointer.y - pos.y) * 1.2;
-            const stretch = Math.min(Math.hypot(vx, vy) / 735, 0.35);
-            const t = rate(0.4);
-            shape.x = pos.x;
-            shape.y = pos.y;
-            shape.w = lerp(shape.w, SIZE + stretch * 300, t);
-            shape.h = lerp(shape.h, SIZE, t);
-            shape.r = lerp(shape.r, SIZE / 2, t);
-            transform = ` rotate(${Math.atan2(vy, vx)}rad) scale(${1 + stretch}, ${1 - stretch * 2})`;
-        }
-
-        ring.style.width = `${shape.w}px`;
-        ring.style.height = `${shape.h}px`;
-        ring.style.borderRadius = `${shape.r}px`;
-        ring.style.transform = `translate(${shape.x}px, ${shape.y}px) translate(-50%, -50%)${transform}`;
-        ring.style.opacity = visible ? 1 : 0;
-        dot.style.transform = `translate(${pointer.x}px, ${pointer.y}px) translate(-50%, -50%)`;
-        dot.style.opacity = visible && !target ? 1 : 0;
-
-        releasing.forEach((from, el) => {
-            const p = (now - from.start) / 700;
-            const left = 1 - elastic(p, 0.35);
-            el.style.translate = p >= 1 ? "" : `${from.x * left}px ${from.y * left}px`;
-            if (p >= 1) releasing.delete(el);
-        });
-        requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+    document.documentElement.addEventListener("mouseleave", () => { target = null; show(false); });
+    window.addEventListener("blur", () => { target = null; });
 })();

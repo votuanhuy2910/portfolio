@@ -4,8 +4,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 // ---------- Smooth wheel scrolling (Lenis): each wheel notch glides instead of jumping ----------
 const lenis = !reduceMotion && window.Lenis ? new Lenis({
     autoRaf: true,
-    lerp: 0.1,
-    anchors: true,
+    lerp: 0.085,
+    // Menu and button jumps start and stop softly
+    anchors: { duration: 1.5, easing: t => t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2 },
     // Let the menu and the terminal scroll on their own
     prevent: node => node.id === "menu" || (node.id === "log" && node.scrollHeight > node.clientHeight),
 }) : null;
@@ -66,6 +67,7 @@ const revealObserver = new IntersectionObserver(entries => {
         revealObserver.unobserve(entry.target);
     });
 }, { rootMargin: "0px 0px -8% 0px" });
+document.querySelectorAll(".heading > *").forEach(el => el.classList.add("reveal"));
 document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
 // ---------- Scroll state: top bar, active link ----------
@@ -74,7 +76,9 @@ const pinned = [...document.querySelectorAll(".heading")]
     .filter(el => getComputedStyle(el).position === "sticky" && el.nextElementSibling)
     .map(el => ({ el, next: el.nextElementSibling }))
     .filter(item => !item.next.classList.contains("stats"));
+const hero = document.querySelector(".content");
 const linked = [...navLinks].map(link => ({ link, section: document.querySelector(link.hash) }));
+let heroLeft = 0;
 
 function onScroll() {
     // Read every position first and write styles after, so the browser lays out only once
@@ -91,6 +95,13 @@ function onScroll() {
     linked.forEach(({ link }, i) => link.classList.toggle("active", i === current));
     // Fade a pinned title while its cards slide over it, so it never shows in the gaps
     pinned.forEach(({ el }, i) => { el.style.opacity = Math.min(1, Math.max(0, fades[i])); });
+    // The introduction drifts away more slowly than the page and fades out
+    const left = Math.min(1, window.scrollY / (window.innerHeight * 0.8));
+    if (!reduceMotion && left !== heroLeft) {
+        heroLeft = left;
+        hero.style.transform = left ? `translateY(${(left * window.innerHeight * 0.2).toFixed(1)}px)` : "";
+        hero.style.opacity = 1 - left;
+    }
 }
 
 window.addEventListener("scroll", onScroll, { passive: true });
@@ -400,7 +411,14 @@ else requestAnimationFrame(drawParticles);
 // ---------- Draw heavy effects once while the page loads ----------
 // The GPU prepares each effect the first time it is drawn, which would freeze a frame
 // mid-scroll. Painting nearly transparent copies up front moves that cost to loading.
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
+    // Decode the pictures now too, instead of when they first scroll into view
+    const pictures = [...document.querySelectorAll("main img")];
+    pictures.forEach(img => { img.loading = "eager"; });
+    await Promise.race([
+        Promise.allSettled(pictures.map(img => img.decode())),
+        new Promise(done => setTimeout(done, 4000)),
+    ]);
     const stage = document.createElement("div");
     stage.className = "warm-up";
     stage.inert = true;

@@ -16,7 +16,7 @@
   --body: "Space Grotesk", sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   --gutter: clamp(1rem, 7.8vw, 7rem);
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease: cubic-bezier(.2, .7, .2, 1); --glide: cubic-bezier(.16, 1, .3, 1);
   color-scheme: dark;
 }
 
@@ -70,10 +70,6 @@ button { background: none; border: 0; cursor: pointer; }
   width: 100%; height: 100%;
   pointer-events: none;
 }
-
-/* Behind the reading sections the keyboard steps back a little */
-#keyboard { transition: opacity .6s, filter .6s; }
-#keyboard.dim { opacity: .5; filter: blur(3px); }
 
 main, .credits { position: relative; z-index: 1; }
 
@@ -193,7 +189,8 @@ h3 { font-size: 1.25rem; line-height: 1.35; letter-spacing: -.02em; }
   position: fixed; inset: 0 0 auto; z-index: 15;
   max-height: 100dvh; overflow-y: auto;
   padding: clamp(6rem, 17vh, 10rem) clamp(.75rem, 1.4vw, 2rem) 3rem;
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(16px);
   clip-path: inset(0 0 100%); visibility: hidden;
   transition: clip-path .7s var(--ease), visibility 0s .7s;
 }
@@ -204,9 +201,12 @@ h3 { font-size: 1.25rem; line-height: 1.35; letter-spacing: -.02em; }
   letter-spacing: -.02em; text-transform: uppercase;
   color: var(--muted);
   border-bottom: .09em solid transparent;
-  transition: color .2s, opacity .2s;
+  transition: color .3s, opacity .3s, filter .3s;
 }
-.navbar:hover a:not(:hover) { opacity: .45; }
+/* The other links turn to frosted glass while one is pointed at */
+@media (hover: hover) {
+  .navbar:has(a:hover) a:not(:hover) { opacity: .6; filter: blur(4px); }
+}
 .navbar a:hover, .navbar a.active { color: var(--text); }
 .navbar a.active { border-color: currentColor; }
 
@@ -435,7 +435,13 @@ h1 { font-size: clamp(3.3rem, min(8.9vw, 17vh), 8.5rem); line-height: 1; letter-
 .toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform .35s var(--ease); }
 
 /* ---------- Scroll reveal (only when JS runs) ---------- */
-.js .reveal { opacity: 0; transform: translateY(2.5rem); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.js .reveal { opacity: 0; transform: translateY(4rem); transition: opacity .9s var(--glide), transform 1.2s var(--glide); }
+.js .heading .reveal:not(.in) { transform: translateY(1.5rem); }
+.js .heading .reveal + .reveal { transition-delay: .1s; }
+.js .project:nth-child(even) { transition-delay: .12s; }
+.js .job-text > * { transition: opacity .8s var(--glide), transform 1s var(--glide); transition-delay: calc(.1s + var(--n, 0) * .07s); }
+.js .job:not(.in) .job-text > * { opacity: 0; transform: translateY(1.5rem); }
+.job-text > :nth-child(2) { --n: 1; } .job-text > :nth-child(3) { --n: 2; } .job-text > :nth-child(4) { --n: 3; } .job-text > :nth-child(5) { --n: 4; }
 .js .reveal.in { opacity: 1; transform: none; }
 
 /* ---------- Smaller screens ---------- */
@@ -491,13 +497,20 @@ h1 { font-size: clamp(3.3rem, min(8.9vw, 17vh), 8.5rem); line-height: 1; letter-
   .hero-actions { min-width: 0; grid-template-columns: auto repeat(3, 2.9rem); gap: .5rem; }
 }
 
-/* ---------- Cursor ring (cursor.js): flips the colours it passes over ---------- */
+/* ---------- Cursor (cursor.js): flips the colours it passes over ---------- */
 .cursor-ring {
   position: fixed; left: 0; top: 0; z-index: 100;
-  width: 44px; height: 44px; border: 2px solid var(--text); border-radius: 22px;
+  width: 50px; height: 50px; border: 2px solid var(--text); border-radius: 25px;
   pointer-events: none; opacity: 0; will-change: transform; contain: strict;
   backdrop-filter: invert(1);
   transition: opacity .2s;
+}
+.cursor-dot {
+  position: fixed; left: 0; top: 0; z-index: 101;
+  width: 12px; height: 12px; border-radius: 50%;
+  pointer-events: none; opacity: 0; will-change: transform; contain: strict;
+  backdrop-filter: invert(1);
+  transition: opacity .15s;
 }
 
 /* ---------- Effects drawn once during loading (end of main.js) ---------- */
@@ -506,3 +519,4 @@ h1 { font-size: clamp(3.3rem, min(8.9vw, 17vh), 8.5rem); line-height: 1; letter-
   display: grid; grid-template-columns: repeat(3, 1fr); align-items: start;
   opacity: .01; pointer-events: none;
 }
+.warm-up::after { content: ""; height: 10rem; background: var(--panel); filter: blur(3px); }

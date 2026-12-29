@@ -29,6 +29,8 @@ const KEYS = [
     { id: "h", label: NAME, text: "Front-end developer", color: WHITE, code: "KeyC", glyph: "H" },
     { id: "vscode", label: "VS Code", text: "Code editor", color: "#0a78c8", code: "KeyV" },
 ];
+// Sections with cards to read: the board fades back behind them
+const QUIET = ["exp", "edu"];
 const COLS = 4, ROWS = 4;
 const TITLE = "Explore my skills", HINT = "Hover, tap, or press a key";
 // Proportions of keycaps.glb, in key widths
@@ -40,21 +42,21 @@ const BOARD_W = (COLS - 1) * PITCH + 1.96, BOARD_D = (ROWS - 1) * PITCH + 1.96;
 // smaller of viewport width and 1.6 x viewport height; angles in radians.
 const POSES = {
     home: { x: 0.7, y: 0.51, size: 0.29, yaw: -0.3, tilt: 0.3, roll: -0.12, spin: 1 },
-    about: { x: 0.79, y: 0.54, size: 0.24, yaw: -Math.PI * 1.8, tilt: 0.25, roll: 0 },
-    skills: { x: 0.52, y: 0.585, size: 0.35, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0, text: 1 },
+    about: { x: 0.815, y: 0.54, size: 0.215, yaw: -Math.PI * 1.8, tilt: 0.25, roll: 0 },
+    skills: { x: 0.51, y: 0.585, size: 0.32, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0, text: 1 },
     exp: { x: 0.52, y: 0.58, size: 0.36, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0 },
     edu: { x: 0.5, y: 0.58, size: 0.36, yaw: -Math.PI * 2.15, tilt: 0.1, roll: 0 },
     portfolio: { x: 0.5, y: 0.5, size: 0.33, yaw: -Math.PI * 2.2, tilt: 0.1, roll: 0 },
-    contact: { x: 0.79, y: 0.66, size: 0.22, yaw: -Math.PI * 2.12, tilt: 0.05, roll: 0, float: 1 },
+    ask: { x: 0.79, y: 0.66, size: 0.22, yaw: -Math.PI * 2.12, tilt: 0.05, roll: 0, float: 1 },
 };
 const SMALL_POSES = {
     home: { x: 0.5, y: 0.77, size: 0.46 },
     about: { x: 0.5, y: 0.6, size: 0.5 },
-    skills: { x: 0.54, y: 0.52, size: 0.52 },
+    skills: { x: 0.52, y: 0.6, size: 0.5 },
     exp: { x: 0.54, y: 0.52, size: 0.52 },
     edu: { x: 0.5, y: 0.52, size: 0.52 },
     portfolio: { x: 0.5, y: 0.42, size: 0.54 },
-    contact: { x: 0.5, y: 0.6, size: 0.5 },
+    ask: { x: 0.5, y: 0.6, size: 0.5 },
 };
 
 // Timings below follow the original 3d-portfolio motion
@@ -181,18 +183,38 @@ async function start() {
     scene.add(board);
 
     // Raised lettering that lies along the back edge of the board
-    const textCanvas = document.createElement("canvas");
-    textCanvas.width = 2048;
-    textCanvas.height = 512;
-    const textTexture = new THREE.CanvasTexture(textCanvas);
-    textTexture.colorSpace = THREE.SRGBColorSpace;
-    textTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    // Each line is drawn and sent to the GPU once per theme, so pointing at a key only swaps textures
+    const letters = new Map();
+    function lettering(key) {
+        const light = document.documentElement.dataset.theme === "light";
+        const id = `${light}-${key ? key.id : ""}`;
+        if (letters.has(id)) return letters.get(id);
+        const c = document.createElement("canvas");
+        c.width = 1024;
+        c.height = 256;
+        const g = c.getContext("2d");
+        g.textAlign = "center";
+        g.fillStyle = light ? "#20242c" : "#f4f6fa";
+        g.font = "700 90px Unbounded, sans-serif";
+        g.fillText(key ? key.label : TITLE, 512, 118, 1000);
+        g.fillStyle = light ? "#4a5568" : "#c3cad6";
+        g.font = "500 62px 'Space Grotesk', sans-serif";
+        g.fillText(key ? key.text : HINT, 512, 210, 1000);
+        const texture = new THREE.CanvasTexture(c);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        renderer.initTexture(texture);
+        letters.set(id, texture);
+        return texture;
+    }
+    const prepareLetters = () => [null, ...KEYS].forEach(lettering);
+    prepareLetters();
     const textGeometry = new THREE.PlaneGeometry(6, 1.5).rotateX(-Math.PI / 2);
     const LAYERS = 9;
     const textLayers = Array.from({ length: LAYERS }, (_, i) => {
         const top = i === LAYERS - 1;
         const layer = new THREE.Mesh(textGeometry, new THREE.MeshBasicMaterial({
-            map: textTexture, transparent: true, depthWrite: false, toneMapped: false,
+            map: lettering(null), transparent: true, depthWrite: false, toneMapped: false,
             color: top ? "#ffffff" : "#8b8f98",
         }));
         layer.position.set(0, 0.75 + i * 0.012, -BOARD_D / 2 - 0.95);
@@ -200,20 +222,6 @@ async function start() {
         layout.add(layer);
         return layer;
     });
-    function drawText(title, sub) {
-        const g = textCanvas.getContext("2d");
-        const light = document.documentElement.dataset.theme === "light";
-        g.clearRect(0, 0, 2048, 512);
-        g.textAlign = "center";
-        g.fillStyle = light ? "#20242c" : "#f4f6fa";
-        g.font = "700 180px Unbounded, sans-serif";
-        g.fillText(title, 1024, 235, 2000);
-        g.fillStyle = light ? "#4a5568" : "#c3cad6";
-        g.font = "500 125px 'Space Grotesk', sans-serif";
-        g.fillText(sub, 1024, 420, 2000);
-        textTexture.needsUpdate = true;
-    }
-
     const legendGeometry = new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2);
     const caps = KEYS.map((key, i) => {
         const cap = new THREE.Mesh(capGeometry, new THREE.MeshPhysicalMaterial({
@@ -227,7 +235,6 @@ async function start() {
         art.position.y = LOGO_Y;
         cap.add(art);
         layout.add(cap);
-        cap.userData.index = i;
         // y/v: spring state; drop: height left to fall during the intro
         return { key, cap, y: 0, v: 0, phase: i * 2.4, delay: (i * 7 % 16) * 0.25, height: 0.8 + Math.random() * 0.9, time: 2 + Math.random() * 2, down: false, drop: reduceMotion ? 0 : 5 + i * 0.9 };
     });
@@ -236,24 +243,37 @@ async function start() {
     const ray = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const look = { x: 0, y: 0 };
-    const meshes = caps.map(c => c.cap);
+    // Plain boxes stand in for the detailed keycaps when looking for the key under the pointer
+    const hitBox = new THREE.BoxGeometry(1, 0.76, 1).translate(0, -0.25, 0);
+    const meshes = caps.map((c, i) => {
+        const box = new THREE.Mesh(hitBox);
+        box.visible = false;
+        box.userData.index = i;
+        c.cap.add(box);
+        return box;
+    });
+    const stats = Object.fromEntries([...document.querySelectorAll(".stat")].map(el => [el.dataset.key, el]));
+    let moved = null; // latest mouse position, looked up once per frame
     let shown = null;
     let hovered = null;
 
     function show(item) {
         if (shown === item) return;
         shown = item;
-        drawText(item ? item.key.label : TITLE, item ? item.key.text : HINT);
+        letter();
         readout.textContent = item ? `${item.key.label}: ${item.key.text}` : "";
     }
-    drawText(TITLE, HINT);
-    new MutationObserver(() => drawText(shown ? shown.key.label : TITLE, shown ? shown.key.text : HINT))
+    function letter() {
+        const map = lettering(shown?.key ?? null);
+        textLayers.forEach(layer => { layer.material.map = map; });
+    }
+    new MutationObserver(() => { prepareLetters(); letter(); })
         .observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
     function hit(e) {
         // The canvas sits behind the page, so ignore anything over real content
         if (!(e.target instanceof Element) || document.body.classList.contains("menu-open")) return null;
-        if (e.target.closest("a, button, p, h1, h2, h3, .topbar, .panel, .project, .credits")) return null;
+        if (e.target.closest("a, button, p, h1, h2, h3, .topbar, .panel, .project, .stat, .credits")) return null;
         pointer.set(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2);
         ray.setFromCamera(pointer, camera);
         const found = ray.intersectObjects(meshes, false)[0];
@@ -289,11 +309,22 @@ async function start() {
 
     window.addEventListener("pointermove", (e) => {
         if (e.pointerType !== "mouse") return;
-        look.x = e.clientX / window.innerWidth * 2 - 1;
-        look.y = e.clientY / window.innerHeight * 2 - 1;
-        hovered = hit(e);
-        document.body.classList.toggle("key-hover", Boolean(hovered));
-        if (hovered) show(hovered);
+        look.x = e.clientX / width * 2 - 1;
+        look.y = e.clientY / height * 2 - 1;
+        moved = { target: e.target, clientX: e.clientX, clientY: e.clientY };
+    }, { passive: true });
+    function hover(item) {
+        if (item === hovered) return;
+        hovered = item;
+        document.body.classList.toggle("key-hover", Boolean(item));
+        if (item) show(item);
+    }
+    window.addEventListener("scroll", () => { moved = null; hover(null); }, { passive: true });
+    // Pointing at a percentage dips its keycap
+    Object.entries(stats).forEach(([id, el]) => {
+        const item = caps.find(c => c.key.id === id);
+        el.addEventListener("pointerenter", () => { item.nudge = true; show(item); });
+        el.addEventListener("pointerleave", () => { item.nudge = false; });
     });
     window.addEventListener("pointerdown", (e) => {
         const item = e.button === 0 && hit(e);
@@ -303,27 +334,73 @@ async function start() {
     window.addEventListener("pointerup", releasePointer);
     window.addEventListener("pointercancel", releasePointer);
 
+    // Typing in the terminal moves some keycap for every key; elsewhere only the mapped ones
+    function keyFor(e) {
+        const mapped = caps.find(c => c.key.code === e.code);
+        if (mapped || e.target.id !== "command" || !e.code) return mapped;
+        return caps[[...e.code].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % caps.length];
+    }
+    // The terminal writes its answers on the board
+    document.addEventListener("terminal-type", () => {
+        caps[Math.floor(Math.random() * caps.length)].v -= 9;
+    });
+
     window.addEventListener("keydown", (e) => {
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains("menu-open")) return;
-        if (e.target.closest?.("input, textarea")) return;
-        const item = caps.find(c => c.key.code === e.code);
+        const item = keyFor(e);
         if (!item) return;
         item.byKeyboard = true;
         press(item);
     });
     window.addEventListener("keyup", (e) => {
-        const item = caps.find(c => c.key.code === e.code);
+        const item = keyFor(e);
         if (item) { release(item); item.byKeyboard = false; }
     });
     window.addEventListener("blur", () => caps.forEach(c => { release(c); c.byKeyboard = false; }));
 
     // ---------- Render loop ----------
     let width = 0, height = 0;
+    // Sharpness steps down on slower machines so motion stays fluid
+    const SHARPNESS = [2, 1.5, 1.25, 1, 0.75];
+    let level = 0, quiet = false, slow = 0, counted = 0;
+    function setQuality() {
+        const ratio = Math.min(window.devicePixelRatio || 1, SHARPNESS[level]);
+        renderer.setPixelRatio(quiet ? Math.min(ratio, 0.75) : ratio);
+        renderer.setSize(width, height, false);
+    }
+    function watchSpeed(ms) {
+        if (ms > 250) return; // tab was in the background
+        counted++;
+        if (ms > 22) slow++;
+        if (counted < 90) return;
+        if (slow > 30 && !quiet) {
+            // Skip steps that change nothing on this screen
+            const now = Math.min(window.devicePixelRatio || 1, SHARPNESS[level]);
+            const next = SHARPNESS.findIndex(s => s < now);
+            if (next > 0) { level = next; setQuality(); }
+        }
+        counted = slow = 0;
+    }
+
+    // Section positions are measured when the layout changes, not on every frame
+    let tops = [];
+    const measure = () => { tops = sections.map(el => el.getBoundingClientRect().top + window.scrollY); };
+    new ResizeObserver(measure).observe(document.querySelector("main"));
+    measure();
+
+    let quietTimer;
+    function setQuiet(on) {
+        if (on === canvas.classList.contains("dim")) return;
+        canvas.classList.toggle("dim", on);
+        clearTimeout(quietTimer);
+        // Drop sharpness only once the blur hides it; restore it before the blur lifts
+        quietTimer = setTimeout(() => { quiet = on; setQuality(); }, on ? 650 : 0);
+    }
+
     function resize() {
         width = canvas.clientWidth;
         height = canvas.clientHeight;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(width, height, false);
+        setQuality();
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
     }
@@ -340,14 +417,16 @@ async function start() {
     let heroTime = 0, contactTime = 0;
 
     function targetPose() {
-        let current = sections[0];
-        sections.forEach(el => { if (el.getBoundingClientRect().top <= height * 0.5) current = el; });
+        const line = window.scrollY + height * 0.5;
+        const current = sections[Math.max(0, tops.findLastIndex(top => top <= line))];
+        setQuiet(QUIET.includes(current.id));
         const pose = { text: 0, float: 0, spin: 0, ...POSES[current.id] };
         return width <= 860 ? Object.assign(pose, SMALL_POSES[current.id]) : pose;
     }
     const pose = targetPose();
 
     function frame(now) {
+        if (warmedUp) watchSpeed(now - last);
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         elapsed += dt;
@@ -357,7 +436,7 @@ async function start() {
         const glide = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.6);
         Object.keys(pose).forEach(k => { pose[k] += (goal[k] - pose[k]) * glide; });
 
-        // Home: one full turn in 10s, then back again. Contact: a quarter turn each way in 5s.
+        // Home: one full turn in 10s, then back again. Ask me: a quarter turn each way in 5s.
         heroTime = pose.spin > 0.02 ? heroTime + dt : 0;
         contactTime = pose.float > 0.02 ? contactTime + dt : 0;
         const heroTurn = heroTime / 10 % 2;
@@ -393,14 +472,14 @@ async function start() {
         caps.forEach((c, i) => {
             if (c.drop > 0) c.drop = Math.max(0, c.drop - dt * 11);
             const wave = Math.max(0, Math.sin(elapsed * 1.4 - (i % COLS) * 0.5 - Math.floor(i / COLS) * 0.7) - 0.75) * -0.35 * idle;
-            const target = c.down ? -TRAVEL : c === hovered ? -0.2 : wave;
+            const target = c.down ? -TRAVEL : c === hovered ? -0.2 : c.nudge ? -TRAVEL : wave;
             const steps = 6;
             for (let s = 0; s < steps; s++) {
                 c.v += ((target - c.y) * 620 - c.v * 30) * dt / steps;
                 c.y += c.v * dt / steps;
             }
             if (reduceMotion) c.y = target;
-            // In the contact section the keycaps spring out one after another, sink back and repeat
+            // In the ask-me section the keycaps spring out one after another, sink back and repeat
             const hop = Math.max(0, contactTime - c.delay) / c.time % 2;
             const lift = pose.float * c.height * (reduceMotion ? 1 : hop < 1 ? elasticOut(hop, 0.3) : 2 - hop);
             const p = Math.min(1, c.drop / 5);
@@ -411,6 +490,7 @@ async function start() {
                 Math.cos(elapsed * 0.7 + c.phase) * 0.25 * lift);
             c.cap.scale.setScalar(Math.max(0.001, 1 - p));
         });
+        if (moved) { hover(hit(moved)); moved = null; }
         renderer.render(scene, camera);
         warmedUp = true;
     }

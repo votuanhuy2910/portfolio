@@ -55,7 +55,7 @@
             <a href="#exp">experience</a>
             <a href="#edu">education</a>
             <a href="#portfolio">projects</a>
-            <a href="#contact">contact</a>
+            <a href="#ask">ask me</a>
         </nav>
     </div>
 
@@ -70,7 +70,7 @@
                 </p>
                 <div class="hero-actions">
                     <a href="assets/pdf/VO-TUAN-HUY-TopCV-NEW.pdf" class="btn btn-main" download><i class="far fa-file" aria-hidden="true"></i> Download CV</a>
-                    <a href="#contact" class="btn">Contact Me</a>
+                    <a href="#about" class="btn">About Me</a>
                     <a href="https://www.facebook.com/tuanhuy.2910" class="btn btn-social fab fa-facebook" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"></a>
                     <a href="https://www.youtube.com/channel/UCq6K4QQNVUs1Zm_7klqGa0g" class="btn btn-social fab fa-youtube" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"></a>
                     <a href="https://github.com/votuanhuy2910" class="btn btn-social fab fa-github" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"></a>
@@ -85,20 +85,32 @@
                 <div class="about-top">
                     <img src="assets/img/avt.jpg" alt="Portrait of Vo Tuan Huy" width="960" height="960" loading="lazy">
                     <div>
-                        <h3>My name is Vo Tuan Huy &amp; I am a front-end developer</h3>
+                        <p class="open-tag">Open to work</p>
+                        <h3>My name is Vo Tuan Huy &amp; I am a <span class="nowrap">front-end</span> developer</h3>
                         <p>I graduated in Information Technology (Software Engineering - Information Systems) from Ho Chi Minh City University of Education.</p>
                     </div>
                 </div>
+                <ul class="numbers">
+                    <li><b class="keycap" style="--key: #e8501f">2</b> <span>developer internships</span></li>
+                    <li><b class="keycap" style="--key: #0a78c8">4</b> <span>projects live online</span></li>
+                    <li><b class="keycap" style="--key: #16803a">IT</b> <span>graduate, July 2022</span></li>
+                </ul>
+                <div class="reach">
+                    <div><i class="keycap fas fa-envelope" style="--key: #6a5fc4" aria-hidden="true"></i><a href="mailto:votuanhuy2910@gmail.com">votuanhuy2910@gmail.com</a><button type="button" class="icon-btn far fa-copy" data-copy="votuanhuy2910@gmail.com" title="Copy email" aria-label="Copy email"></button></div>
+                    <div><i class="keycap fas fa-phone" style="--key: #c23f7b" aria-hidden="true"></i><a href="tel:+84789833953">+84 789 833 953</a><button type="button" class="icon-btn far fa-copy" data-copy="+84789833953" title="Copy phone number" aria-label="Copy phone number"></button></div>
+                </div>
                 <dl class="facts">
-                    <div><dt>Age</dt><dd id="age" data-birthday="2000-10-29">26</dd></div>
-                    <div><dt>Gender</dt><dd>Male</dd></div>
-                    <div><dt>Phone</dt><dd>+84 789 833 953</dd></div>
-                    <div><dt>Email</dt><dd>votuanhuy2910@gmail.com</dd></div>
-                    <div><dt>Language</dt><dd>Vietnamese, English</dd></div>
-                    <div><dt>Country</dt><dd>Vietnam</dd></div>
                     <div><dt>Work</dt><dd>Front-end Developer</dd></div>
                     <div><dt>Experience</dt><dd>Under 1 year</dd></div>
+                    <div><dt>Language</dt><dd>Vietnamese, English</dd></div>
+                    <div><dt>Country</dt><dd>Vietnam</dd></div>
+                    <div><dt>Age</dt><dd id="age" data-birthday="2000-10-29">26</dd></div>
+                    <div><dt>Gender</dt><dd>Male</dd></div>
                 </dl>
+                <div class="about-actions">
+                    <a href="assets/pdf/VO-TUAN-HUY-TopCV-NEW.pdf" class="btn btn-main" download><i class="far fa-file" aria-hidden="true"></i> Download CV</a>
+                    <a href="#ask" class="btn">Ask Me</a>
+                </div>
             </div>
         </section>
 
@@ -107,13 +119,31 @@
                 <h2>My Skills</h2>
                 <p class="hint">(hint: press a key)</p>
             </header>
+            <ul class="stats reveal">
+                <li class="stat" data-key="html" style="--key: #e8501f; --level: 0.95">
+                    <span>HTML</span>
+                    <b>95<small>%</small></b>
+                    <i aria-hidden="true"></i>
+                </li>
+                <li class="stat" data-key="css" style="--key: #0a78c8; --level: 0.8">
+                    <span>CSS</span>
+                    <b>80<small>%</small></b>
+                    <i aria-hidden="true"></i>
+                </li>
+                <li class="stat" data-key="js" style="--key: #e59a00; --level: 0.6">
+                    <span>JavaScript</span>
+                    <b>60<small>%</small></b>
+                    <i aria-hidden="true"></i>
+                </li>
+                <li class="stat" data-key="uiux" style="--key: #d9528f; --level: 0.75">
+                    <span>UI/UX Design</span>
+                    <b>75<small>%</small></b>
+                    <i aria-hidden="true"></i>
+                </li>
+            </ul>
             <p class="sr-only" id="readout" aria-live="polite"></p>
             <!-- Read by screen readers; shown to everyone when 3D is unavailable -->
             <ul class="skill-list">
-                <li>HTML <b>95%</b></li>
-                <li>CSS <b>80%</b></li>
-                <li>JavaScript <b>60%</b></li>
-                <li>UI/UX Design <b>75%</b></li>
                 <li>React</li>
                 <li>Laravel</li>
                 <li>GitHub</li>
@@ -131,33 +161,39 @@
                 <h2>Experience</h2>
                 <p>My professional journey.</p>
             </header>
-            <div class="stack">
-                <article class="panel job reveal">
-                    <div class="job-head">
-                        <div>
-                            <h3>Front-end Developer Internship</h3>
-                            <p>WEAI Technology - Education</p>
-                        </div>
+            <div class="jobs">
+                <article class="job reveal">
+                    <div class="job-art atom-art" aria-hidden="true">
+                        <svg class="atom" viewBox="-110 -110 220 220" fill="none" stroke="#fff" stroke-width="5">
+                            <ellipse rx="100" ry="38"/><ellipse rx="100" ry="38" transform="rotate(60)"/><ellipse rx="100" ry="38" transform="rotate(120)"/>
+                            <g fill="#fff" stroke="none"><circle r="15"/><circle cx="100" r="8"/><circle cx="-50" cy="-86.6" r="8"/><circle cx="-50" cy="86.6" r="8"/></g>
+                        </svg>
+                    </div>
+                    <div class="job-text">
                         <p class="when">Jun 2022 - Oct 2022</p>
+                        <h3>Front-end Developer Internship</h3>
+                        <p class="company">WEAI Technology - Education</p>
+                        <ul>
+                            <li>Trained in React.</li>
+                            <li>Built modules for the project.</li>
+                        </ul>
+                        <p class="chips"><span><i class="fab fa-react" aria-hidden="true"></i> React</span></p>
                     </div>
-                    <ul>
-                        <li>Trained in React.</li>
-                        <li>Built modules for the project.</li>
-                    </ul>
-                    <p class="chips"><span><i class="fab fa-react" aria-hidden="true"></i> React</span></p>
                 </article>
-                <article class="panel job reveal">
-                    <div class="job-head">
-                        <div>
-                            <h3>Mobile Developer Internship</h3>
-                            <p>Fintech Draco Corporation</p>
-                        </div>
-                        <p class="when">Feb 2022 - May 2022</p>
+                <article class="job reveal">
+                    <div class="job-art erp-art" aria-hidden="true">
+                        <svg class="flutter" viewBox="0 0 24 24" fill="#fff"><path d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357zm.014 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z"/></svg>
+                        <div class="erp"><i></i><i></i><i></i><div><b></b><b></b><b></b><b></b><b></b></div></div>
                     </div>
-                    <ul>
-                        <li>ERP (business management) software development.</li>
-                    </ul>
-                    <p class="chips"><span><i class="fas fa-mobile-screen" aria-hidden="true"></i> Flutter</span><span><i class="fas fa-code" aria-hidden="true"></i> Visual Studio Code</span></p>
+                    <div class="job-text">
+                        <p class="when">Feb 2022 - May 2022</p>
+                        <h3>Mobile Developer Internship</h3>
+                        <p class="company">Fintech Draco Corporation</p>
+                        <ul>
+                            <li>ERP (business management) software development.</li>
+                        </ul>
+                        <p class="chips"><span><i class="fas fa-mobile-screen" aria-hidden="true"></i> Flutter</span><span><i class="fas fa-code" aria-hidden="true"></i> Visual Studio Code</span></p>
+                    </div>
                 </article>
             </div>
         </section>
@@ -167,26 +203,46 @@
                 <h2>Education</h2>
                 <p>Ho Chi Minh City University of Education</p>
             </header>
-            <ol class="stack">
-                <li class="panel step reveal">
-                    <div><h3>Graduate</h3><p>Software Engineering - Information Systems</p></div>
-                    <p class="when now">Jul 2022</p>
+            <ol class="stairs">
+                <li class="stair reveal" style="--key: #16803a; --i: 0">
+                    <div>
+                        <i class="fas fa-code" aria-hidden="true"></i>
+                        <p>2018 - 2019</p>
+                        <h3>Developer</h3>
+                        <p>Introduction: Basic - C++ / C#</p>
+                    </div>
                 </li>
-                <li class="panel step reveal">
-                    <div><h3>Web Developer</h3><p>Website: HTML - CSS - JS &amp; PHP</p></div>
-                    <p class="when">2021 - 2022</p>
+                <li class="stair reveal" style="--key: #cf4417; --i: 1">
+                    <div>
+                        <i class="fas fa-palette" aria-hidden="true"></i>
+                        <p>2019 - 2020</p>
+                        <h3>Front-end Developer</h3>
+                        <p>Web Designer: HTML - CSS - JS</p>
+                    </div>
                 </li>
-                <li class="panel step reveal">
-                    <div><h3>Front-end &amp; Mobile Developer</h3><p>Web &amp; Mobile Designer: HTML - CSS - JS &amp; Flutter</p></div>
-                    <p class="when">2020 - 2021</p>
+                <li class="stair reveal" style="--key: #0a6fb8; --i: 2">
+                    <div>
+                        <i class="fas fa-mobile-screen" aria-hidden="true"></i>
+                        <p>2020 - 2021</p>
+                        <h3>Front-end &amp; Mobile Developer</h3>
+                        <p>Web &amp; Mobile Designer: HTML - CSS - JS &amp; Flutter</p>
+                    </div>
                 </li>
-                <li class="panel step reveal">
-                    <div><h3>Front-end Developer</h3><p>Web Designer: HTML - CSS - JS</p></div>
-                    <p class="when">2019 - 2020</p>
+                <li class="stair reveal" style="--key: #6a5fc4; --i: 3">
+                    <div>
+                        <i class="fas fa-globe" aria-hidden="true"></i>
+                        <p>2021 - 2022</p>
+                        <h3>Web Developer</h3>
+                        <p>Website: HTML - CSS - JS &amp; PHP</p>
+                    </div>
                 </li>
-                <li class="panel step reveal">
-                    <div><h3>Developer</h3><p>Introduction: Basic - C++ / C#</p></div>
-                    <p class="when">2018 - 2019</p>
+                <li class="stair reveal" style="--key: #e9ecf2; --i: 4">
+                    <div>
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                        <p>Jul 2022</p>
+                        <h3>Graduate</h3>
+                        <p>Software Engineering - Information Systems</p>
+                    </div>
                 </li>
             </ol>
         </section>
@@ -194,55 +250,102 @@
         <section class="portfolio" id="portfolio">
             <header class="heading"><h2>Projects</h2></header>
             <div class="projects">
-                <article class="project reveal" style="--wall: linear-gradient(135deg, #ff5f6d, #7a2ff7 55%, #1fa2ff)">
-                    <a href="https://mp3-vth.vercel.app" target="_blank" rel="noopener">
-                        <img src="assets/img/mp3.webp" alt="" width="1400" height="1089" loading="lazy">
-                        <span class="caption"><strong>MP3 Project</strong><span>Listen to music and relax</span></span>
+                <article class="project mp3 reveal" style="--wall: linear-gradient(135deg, #ff5f6d, #7a2ff7 55%, #1fa2ff)">
+                    <a class="art" href="https://mp3-vth.vercel.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                        <span class="vinyl"></span>
+                        <span class="window"><img src="assets/img/mp3.webp" alt="" width="1400" height="1089" loading="lazy"></span>
                     </a>
-                    <button type="button" class="copy fas fa-link" data-copy="https://mp3-vth.vercel.app" title="Copy link" aria-label="Copy link to MP3 Project"></button>
+                    <div class="project-info">
+                        <div>
+                            <h3>MP3 Project</h3>
+                            <p>Listen to music and relax</p>
+                        </div>
+                        <p class="chips"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Swiper</span></p>
+                        <div class="project-links">
+                            <a href="https://mp3-vth.vercel.app" class="btn" target="_blank" rel="noopener" aria-label="Open MP3 Project">Live site <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <button type="button" class="icon-btn fas fa-link" data-copy="https://mp3-vth.vercel.app" title="Copy link" aria-label="Copy link to MP3 Project"></button>
+                        </div>
+                    </div>
                 </article>
-                <article class="project reveal" style="--wall: linear-gradient(135deg, #0b5fff, #29c5f6 60%, #d6f6ff)">
-                    <a href="https://ecommerce-vth.vercel.app" target="_blank" rel="noopener">
-                        <img src="assets/img/ecommerce.webp" alt="" width="1400" height="825" loading="lazy">
-                        <span class="caption"><strong>E-com Project</strong><span>Exchange and sell products</span></span>
+                <article class="project shop reveal" style="--wall: linear-gradient(135deg, #0b5fff, #29c5f6 60%, #d6f6ff)">
+                    <a class="art" href="https://ecommerce-vth.vercel.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                        <span class="window"><img src="assets/img/ecommerce.webp" alt="" width="1400" height="825" loading="lazy"></span>
+                        <span class="phone"><img src="assets/img/ecommerce-phone.webp" alt="" width="520" height="1125" loading="lazy"></span>
                     </a>
-                    <button type="button" class="copy fas fa-link" data-copy="https://ecommerce-vth.vercel.app" title="Copy link" aria-label="Copy link to E-com Project"></button>
+                    <div class="project-info">
+                        <div>
+                            <h3>E-com Project</h3>
+                            <p>Exchange and sell products</p>
+                        </div>
+                        <p class="chips"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Swiper</span></p>
+                        <div class="project-links">
+                            <a href="https://ecommerce-vth.vercel.app" class="btn" target="_blank" rel="noopener" aria-label="Open E-com Project">Live site <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <button type="button" class="icon-btn fas fa-link" data-copy="https://ecommerce-vth.vercel.app" title="Copy link" aria-label="Copy link to E-com Project"></button>
+                        </div>
+                    </div>
                 </article>
-                <article class="project reveal" style="--wall: linear-gradient(135deg, #ffb457, #ff705b 50%, #51356b)">
-                    <a href="https://blog-vth.vercel.app" target="_blank" rel="noopener">
-                        <img src="assets/img/blog.webp" alt="" width="1400" height="659" loading="lazy">
-                        <span class="caption"><strong>Blog Project</strong><span>Introduce yourself</span></span>
+                <article class="project blog reveal" style="--wall: linear-gradient(135deg, #ffb457, #ff705b 50%, #51356b)">
+                    <a class="art" href="https://blog-vth.vercel.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                        <span class="page"><img src="assets/img/blog-long.webp" alt="" width="1000" height="2031" loading="lazy"></span>
                     </a>
-                    <button type="button" class="copy fas fa-link" data-copy="https://blog-vth.vercel.app" title="Copy link" aria-label="Copy link to Blog Project"></button>
+                    <div class="project-info">
+                        <div>
+                            <h3>Blog Project</h3>
+                            <p>Introduce yourself</p>
+                        </div>
+                        <p class="chips"><span>HTML</span><span>CSS</span><span>jQuery</span></p>
+                        <div class="project-links">
+                            <a href="https://blog-vth.vercel.app" class="btn" target="_blank" rel="noopener" aria-label="Open Blog Project">Live site <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <button type="button" class="icon-btn fas fa-link" data-copy="https://blog-vth.vercel.app" title="Copy link" aria-label="Copy link to Blog Project"></button>
+                        </div>
+                    </div>
                 </article>
-                <article class="project reveal" style="--wall: linear-gradient(135deg, #0a1f44, #1670c4 55%, #7fe3d4)">
-                    <a href="https://portfolio-vth.vercel.app" target="_blank" rel="noopener">
-                        <img src="assets/img/portfolio-2026.jpg" alt="" width="1440" height="900" loading="lazy">
-                        <span class="caption"><strong>CV Project</strong><span>Curriculum vitae</span></span>
+                <article class="project cv reveal" style="--wall: linear-gradient(135deg, #0a1f44, #1670c4 55%, #7fe3d4)">
+                    <a class="art" href="https://portfolio-vth.vercel.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                        <span class="window"><img src="assets/img/portfolio-2026.jpg" alt="" width="1440" height="900" loading="lazy"></span>
+                        <span class="keys"><b class="keycap">V</b><b class="keycap">T</b><b class="keycap">H</b></span>
                     </a>
-                    <button type="button" class="copy fas fa-link" data-copy="https://portfolio-vth.vercel.app" title="Copy link" aria-label="Copy link to CV Project"></button>
+                    <div class="project-info">
+                        <div>
+                            <h3>CV Project</h3>
+                            <p>Curriculum vitae</p>
+                        </div>
+                        <p class="chips"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Three.js</span></p>
+                        <div class="project-links">
+                            <a href="https://portfolio-vth.vercel.app" class="btn" target="_blank" rel="noopener" aria-label="Open CV Project">Live site <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                            <button type="button" class="icon-btn fas fa-link" data-copy="https://portfolio-vth.vercel.app" title="Copy link" aria-label="Copy link to CV Project"></button>
+                        </div>
+                    </div>
                 </article>
             </div>
         </section>
 
-        <section class="contact" id="contact">
-            <header class="heading"><h2>LET'S BUILD <br>SOMETHING TOGETHER</h2></header>
-            <div class="panel contact-panel reveal">
-                <h3>Contact Me</h3>
-                <p>I'm looking for front-end developer roles and freelance web projects. Contact me directly at <a href="mailto:votuanhuy2910@gmail.com">votuanhuy2910@gmail.com</a> or <a href="tel:+84789833953">+84 789 833 953</a>, or write your message here.</p>
-                <form id="contact-form">
-                    <label>Full name
-                        <input type="text" name="name" autocomplete="name" placeholder="Your Name" required>
-                    </label>
-                    <label>Email Address
-                        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
-                    </label>
-                    <label class="wide">Your Message
-                        <textarea name="message" rows="5" placeholder="Tell me about your project" required></textarea>
-                    </label>
-                    <p class="wide">This opens your email app with the message filled in.</p>
-                    <button type="submit" class="btn wide">Write Email <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+        <section class="ask" id="ask">
+            <header class="heading">
+                <h2>Ask Me</h2>
+                <p>Pick a command or type your own.</p>
+            </header>
+            <div class="terminal reveal" id="terminal">
+                <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i><span>visitor@votuanhuy</span></div>
+                <div class="log" id="log" tabindex="0" role="region" aria-label="Terminal output">
+                    <p>Vo Tuan Huy, front-end developer in Ho Chi Minh City, Vietnam.</p>
+                    <p>I'm looking for front-end developer roles and freelance web projects.</p>
+                </div>
+                <form class="prompt" id="prompt">
+                    <label for="command">&gt;<span class="sr-only"> Command</span></label>
+                    <input type="text" id="command" name="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help">
+                    <button type="submit" class="icon-btn fas fa-arrow-right" title="Run" aria-label="Run command"></button>
                 </form>
+                <div class="commands">
+                    <button type="button" class="btn" data-run="skills">skills</button>
+                    <button type="button" class="btn" data-run="experience">experience</button>
+                    <button type="button" class="btn" data-run="education">education</button>
+                    <button type="button" class="btn" data-run="projects">projects</button>
+                    <button type="button" class="btn" data-run="contact">contact</button>
+                    <button type="button" class="btn" data-run="cv">cv</button>
+                    <button type="button" class="btn" data-run="hire">hire</button>
+                </div>
+                <p class="sr-only" id="answer" aria-live="polite"></p>
             </div>
         </section>
     </main>
@@ -250,6 +353,7 @@
     <footer class="credits">
         <span>&copy; <span id="year">2026</span> Vo Tuan Huy. All rights reserved.</span>
         <div class="share">
+            <a href="mailto:votuanhuy2910@gmail.com" class="icon-btn fas fa-envelope" title="Email" aria-label="Email votuanhuy2910@gmail.com"></a>
             <a href="https://github.com/votuanhuy2910" class="icon-btn fab fa-github" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"></a>
             <a href="https://www.facebook.com/tuanhuy.2910" class="icon-btn fab fa-facebook" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"></a>
             <a href="https://www.youtube.com/channel/UCq6K4QQNVUs1Zm_7klqGa0g" class="icon-btn fab fa-youtube" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"></a>

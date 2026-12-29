@@ -29,8 +29,7 @@ const KEYS = [
     { id: "h", label: NAME, text: "Front-end developer", color: WHITE, code: "KeyC", glyph: "H" },
     { id: "vscode", label: "VS Code", text: "Code editor", color: "#0a78c8", code: "KeyV" },
 ];
-// Sections with cards to read: the board fades back behind them
-const QUIET = ["exp", "edu"];
+const FOLLOW = 8; // how quickly the board catches up with the scroll position
 const COLS = 4, ROWS = 4;
 const TITLE = "Explore my skills", HINT = "Hover, tap, or press a key";
 // Proportions of keycaps.glb, in key widths
@@ -40,12 +39,13 @@ const BOARD_W = (COLS - 1) * PITCH + 1.96, BOARD_D = (ROWS - 1) * PITCH + 1.96;
 // Where the board sits while each section is on screen.
 // x, y: board centre as a share of the viewport; size: board width, as a share of the
 // smaller of viewport width and 1.6 x viewport height; angles in radians.
+// dim: 1 fades and blurs the board behind sections with cards to read.
 const POSES = {
     home: { x: 0.7, y: 0.51, size: 0.29, yaw: -0.3, tilt: 0.3, roll: -0.12, spin: 1 },
     about: { x: 0.815, y: 0.54, size: 0.215, yaw: -Math.PI * 1.8, tilt: 0.25, roll: 0 },
     skills: { x: 0.51, y: 0.585, size: 0.32, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0, text: 1 },
-    exp: { x: 0.52, y: 0.58, size: 0.36, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0 },
-    edu: { x: 0.5, y: 0.58, size: 0.36, yaw: -Math.PI * 2.15, tilt: 0.1, roll: 0 },
+    exp: { x: 0.52, y: 0.58, size: 0.36, yaw: -Math.PI * 1.75, tilt: 0.1, roll: 0, dim: 1 },
+    edu: { x: 0.5, y: 0.58, size: 0.36, yaw: -Math.PI * 2.15, tilt: 0.1, roll: 0, dim: 1 },
     portfolio: { x: 0.5, y: 0.5, size: 0.33, yaw: -Math.PI * 2.2, tilt: 0.1, roll: 0 },
     ask: { x: 0.79, y: 0.66, size: 0.22, yaw: -Math.PI * 2.12, tilt: 0.05, roll: 0, float: 1 },
 };
@@ -136,6 +136,7 @@ function buildCase() {
 async function start() {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
     renderer.toneMapping = THREE.NeutralToneMapping;
 
     const [gltf] = await Promise.all([
@@ -362,10 +363,9 @@ async function start() {
     let width = 0, height = 0;
     // Sharpness steps down on slower machines so motion stays fluid
     const SHARPNESS = [2, 1.5, 1.25, 1, 0.75];
-    let level = 0, quiet = false, slow = 0, counted = 0;
+    let level = 0, slow = 0, counted = 0;
     function setQuality() {
-        const ratio = Math.min(window.devicePixelRatio || 1, SHARPNESS[level]);
-        renderer.setPixelRatio(quiet ? Math.min(ratio, 0.75) : ratio);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, SHARPNESS[level]));
         renderer.setSize(width, height, false);
     }
     function watchSpeed(ms) {
@@ -373,7 +373,7 @@ async function start() {
         counted++;
         if (ms > 22) slow++;
         if (counted < 90) return;
-        if (slow > 30 && !quiet) {
+        if (slow > 30) {
             // Skip steps that change nothing on this screen
             const now = Math.min(window.devicePixelRatio || 1, SHARPNESS[level]);
             const next = SHARPNESS.findIndex(s => s < now);
@@ -388,13 +388,13 @@ async function start() {
     new ResizeObserver(measure).observe(document.querySelector("main"));
     measure();
 
-    let quietTimer;
-    function setQuiet(on) {
-        if (on === canvas.classList.contains("dim")) return;
-        canvas.classList.toggle("dim", on);
-        clearTimeout(quietTimer);
-        // Drop sharpness only once the blur hides it; restore it before the blur lifts
-        quietTimer = setTimeout(() => { quiet = on; setQuality(); }, on ? 650 : 0);
+    let dimmed = 0;
+    function setDim(amount) {
+        const next = Math.round(Math.min(1, Math.max(0, amount)) * 50) / 50;
+        if (next === dimmed) return;
+        dimmed = next;
+        canvas.style.opacity = 1 - next * 0.5;
+        canvas.style.filter = next ? `blur(${next * 3}px)` : "";
     }
 
     function resize() {
@@ -412,18 +412,30 @@ async function start() {
     const yAxis = new THREE.Vector3(0, 1, 0), zAxis = new THREE.Vector3(0, 0, 1);
     let last = performance.now();
     let elapsed = 0;
+    let frames = 0;
     // The first frame draws everything once, so nothing is left to load mid-scroll
     let warmedUp = false;
     let heroTime = 0, contactTime = 0;
 
+    function sectionPose({ id }) {
+        return { text: 0, float: 0, spin: 0, dim: 0, ...POSES[id], ...(width <= 860 && SMALL_POSES[id]) };
+    }
+    // Around the border between two sections the pose follows the scroll position,
+    // so the board travels with the page instead of leaving once the border is crossed
     function targetPose() {
         const line = window.scrollY + height * 0.5;
-        const current = sections[Math.max(0, tops.findLastIndex(top => top <= line))];
-        setQuiet(QUIET.includes(current.id));
-        const pose = { text: 0, float: 0, spin: 0, ...POSES[current.id] };
-        return width <= 860 ? Object.assign(pose, SMALL_POSES[current.id]) : pose;
+        const band = height * 0.8;
+        const next = tops.findIndex(top => top + band / 2 > line);
+        if (next === -1) return sectionPose(sections.at(-1));
+        const from = sectionPose(sections[Math.max(0, next - 1)]);
+        const share = Math.max(0, (line - tops[next]) / band + 0.5);
+        const mix = reduceMotion ? Math.round(share) : share * share * (3 - 2 * share);
+        const to = sectionPose(sections[next]);
+        Object.keys(from).forEach(k => { from[k] += (to[k] - from[k]) * mix; });
+        return from;
     }
     const pose = targetPose();
+    const speed = Object.fromEntries(Object.keys(pose).map(k => [k, 0]));
 
     function frame(now) {
         if (warmedUp) watchSpeed(now - last);
@@ -433,8 +445,13 @@ async function start() {
         const idle = reduceMotion ? 0 : 1;
 
         const goal = targetPose();
-        const glide = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.6);
-        Object.keys(pose).forEach(k => { pose[k] += (goal[k] - pose[k]) * glide; });
+        // A spring without bounce: it picks up speed gently, unlike easing that starts at full speed
+        Object.keys(pose).forEach(k => {
+            if (reduceMotion) { pose[k] = goal[k]; return; }
+            speed[k] += ((goal[k] - pose[k]) * FOLLOW * FOLLOW - speed[k] * 2 * FOLLOW) * dt;
+            pose[k] += speed[k] * dt;
+        });
+        setDim(pose.dim);
 
         // Home: one full turn in 10s, then back again. Ask me: a quarter turn each way in 5s.
         heroTime = pose.spin > 0.02 ? heroTime + dt : 0;
@@ -491,6 +508,9 @@ async function start() {
             c.cap.scale.setScalar(Math.max(0.001, 1 - p));
         });
         if (moved) { hover(hit(moved)); moved = null; }
+        // Blurred shadows can lag a frame, which halves their cost behind the reading sections
+        frames++;
+        renderer.shadowMap.needsUpdate = dimmed < 0.5 || frames % 2 === 0;
         renderer.render(scene, camera);
         warmedUp = true;
     }
